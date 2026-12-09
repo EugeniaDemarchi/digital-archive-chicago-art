@@ -8,3 +8,6 @@ script.js.map
 
 # AI assistant config (optional — your call)
 CLAUDE.md
+
+# Local Claude Code settings (machine-specific)
+.claude/settings.local.json

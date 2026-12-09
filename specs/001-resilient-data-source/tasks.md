@@ -27,7 +27,7 @@ Rules for every task:
   Done when: `npm install`, `npm test` and `npm run build` all succeed, and `npx serve .` shows the gallery
   exactly as before (same artworks, filters, modal, image fallback).
 
-- [ ] **T2 — Ignore local Claude settings**
+- [x] **T2 — Ignore local Claude settings**
   Covers: —
   - Add `.claude/settings.local.json` to `.gitignore`.
   Done when: `git check-ignore .claude/settings.local.json` prints the path.
