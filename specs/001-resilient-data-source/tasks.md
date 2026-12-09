@@ -14,7 +14,7 @@ Rules for every task:
 
 ## Phase 0 — Project setup and migration
 
-- [ ] **T1 — Prepare the project without changing site behavior**
+- [x] **T1 — Prepare the project without changing site behavior**
   Covers: — (plan §6.1, D1–D3, D16, decision Q1)
   - `package.json`: `"type": "module"`, `"engines": { "node": ">=26" }`, dev dependency `vitest`; scripts
     `test` (`tsc -p tsconfig.json --noEmit && vitest run`), `build` (`tsc -p tsconfig.build.json`), `watch`.

@@ -1,0 +1,13 @@
+{
+  // Browser build. Temporary (T1): still compiles script.ts to script.js in place.
+  // T3 switches it to rootDir "src" and outDir "public/js".
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true
+  },
+  "include": [],
+  "files": ["script.ts"]
+}
