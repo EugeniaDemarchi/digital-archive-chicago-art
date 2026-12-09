@@ -32,7 +32,7 @@ Rules for every task:
   - Add `.claude/settings.local.json` to `.gitignore`.
   Done when: `git check-ignore .claude/settings.local.json` prints the path.
 
-- [ ] **T3 — Move the site into `public/` and the source into `src/`**
+- [x] **T3 — Move the site into `public/` and the source into `src/`**
   Covers: — (plan §6.1, §6.2, D4)
   - `git mv` `index.html`, `style.css`, `site.webmanifest`, `favicon.ico`, `assets/` into `public/`.
   - `git mv script.ts src/main.ts` (content unchanged); `git rm` `script.js` and any `.d.ts`/`.map` leftovers.

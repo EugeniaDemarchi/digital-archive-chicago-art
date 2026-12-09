@@ -1,13 +1,12 @@
 {
-  // Browser build. Temporary (T1): still compiles script.ts to script.js in place.
-  // T3 switches it to rootDir "src" and outDir "public/js".
+  // Browser build (plan §6.1): compiles only src/ to public/js/, 1:1.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
+    "rootDir": "src",
+    "outDir": "public/js",
     "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true
+    "declaration": false
   },
-  "include": [],
-  "files": ["script.ts"]
+  "include": ["src"]
 }
