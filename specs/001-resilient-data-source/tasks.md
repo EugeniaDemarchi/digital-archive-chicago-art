@@ -87,7 +87,7 @@ Rules for every task:
   - Hand-written fixtures in `tests/fixtures/`; `tests/normalize.test.ts`.
   Done when: tests pass for missing / `""` / `"   "` title, no creators, no type, no image, alt text with defaults.
 
-- [ ] **T11 — Normalize detail fields as plain text**
+- [x] **T11 — Normalize detail fields as plain text**
   Covers: RF-81 (mapping), Security NFR (text part)
   - `normalize.ts`: `ArtworkDetail` (artistFull, description, technique, dimensions, creationDate,
     culture joined with ", "); description tags stripped and basic entities decoded (Q2). Optional fields omitted, never `undefined`.
