@@ -53,7 +53,7 @@ Rules for every task:
   Done when: emitted `public/js/main.js` imports `./ui/image-loader.js` and `./ui/menu.js`; the page loads
   with no 404; image retry, placeholder and mobile menu behave as before.
 
-- [ ] **T6 — Minimal Node typings and test file helpers**
+- [x] **T6 — Minimal Node typings and test file helpers**
   Covers: — (plan D17)
   - `types/node-min.d.ts` declaring only the Node members the tests and tools use (`node:fs/promises`,
     `node:path`, `node:url`, `process`).
