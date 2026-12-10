@@ -94,7 +94,7 @@ Rules for every task:
   Done when: `normalize.test.ts` covers every detail field, culture join, `<em>` stripped, and
   `<img src=x onerror=alert(1)>` returned as inert text.
 
-- [ ] **T12 — Parse and clean a gallery list**
+- [x] **T12 — Parse and clean a gallery list**
   Covers: RF-6, RF-18, RF-19, RF-20, RF-21, RF-22
   - `src/transform/collection.ts`: body without a `data` array ⇒ malformed-data; `[]` ⇒ no-artworks;
     discard records without id; none left ⇒ no-artworks; keep the first of duplicate ids; normalize.
