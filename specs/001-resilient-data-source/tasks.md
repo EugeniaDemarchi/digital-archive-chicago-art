@@ -100,7 +100,7 @@ Rules for every task:
     discard records without id; none left ⇒ no-artworks; keep the first of duplicate ids; normalize.
   Done when: `collection.test.ts` passes, including "12 valid ⇒ 12 shown" and the edge cases of the spec.
 
-- [ ] **T13 — Categories, search and category filter**
+- [x] **T13 — Categories, search and category filter**
   Covers: RF-27, RF-38, RF-53, RF-54
   - `collection.ts`: `getCategories()` ("Unknown type" only when present), search + category filter over
     any list, category kept or reset to "All".

@@ -1,6 +1,12 @@
-// T12: parse and clean a gallery list body (plan §5, RF-6, RF-18–RF-22).
+// T12–T13: gallery list parsing, categories, search and category filter (plan §5, §3.3).
 import { describe, expect, test } from "vitest";
-import { parseGalleryList } from "../src/transform/collection.ts";
+import {
+  ALL_CATEGORIES,
+  filterArtworks,
+  getCategories,
+  keepOrResetCategory,
+  parseGalleryList,
+} from "../src/transform/collection.ts";
 import type { Artwork, Result } from "../src/types.ts";
 import { recordWith } from "./fixtures/cma-records.ts";
 
@@ -77,5 +83,80 @@ describe("parseGalleryList", () => {
       [1, "First"],
       [2, "Other"],
     ]);
+  });
+});
+
+// T13: categories, search and category filter.
+function art(id: number, title: string, artist: string, type: string): Artwork {
+  return { id, title, artist, type, altText: `${title} by ${artist}` };
+}
+
+const live: Artwork[] = [
+  art(1, "Basket of Plums", "Anne Vallayer-Coster", "Painting"),
+  art(2, "Young Woman Sewing", "Mary Cassatt", "Drawing"),
+  art(3, "The Cradle", "Berthe Morisot", "Painting"),
+  art(4, "Untitled", "Unknown artist", "Unknown type"),
+];
+
+const fallback: Artwork[] = [
+  art(10, "Vase", "Maria Martinez", "Ceramic"),
+  art(11, "Study of Plums", "Rachel Ruysch", "Painting"),
+];
+
+describe("getCategories", () => {
+  test("RF-27: distinct types in order of first appearance, including Unknown type when present", () => {
+    expect(getCategories(live)).toEqual(["Painting", "Drawing", "Unknown type"]);
+  });
+
+  test('RF-27: "Unknown type" is not offered when every artwork has a type', () => {
+    expect(getCategories(live.slice(0, 3))).toEqual(["Painting", "Drawing"]);
+    expect(getCategories([])).toEqual([]);
+  });
+
+  test('RF-27: "All" is never one of the categories (the renderer adds it)', () => {
+    expect(getCategories(live)).not.toContain(ALL_CATEGORIES);
+    expect(ALL_CATEGORIES).toBe("All");
+  });
+});
+
+describe("filterArtworks", () => {
+  test("RF-38: no search and All returns the whole list, in order", () => {
+    expect(filterArtworks(live, "", ALL_CATEGORIES)).toEqual(live);
+    expect(filterArtworks(live, "   ", ALL_CATEGORIES)).toEqual(live);
+  });
+
+  test("RF-38: search matches title or artist, case-insensitive, ignoring surrounding spaces", () => {
+    expect(filterArtworks(live, "  PLUMS ", ALL_CATEGORIES).map((a) => a.id)).toEqual([1]);
+    expect(filterArtworks(live, "morisot", ALL_CATEGORIES).map((a) => a.id)).toEqual([3]);
+    expect(filterArtworks(live, "painting", ALL_CATEGORIES)).toEqual([]);
+  });
+
+  test("RF-38: the category filter keeps only artworks of that type", () => {
+    expect(filterArtworks(live, "", "Painting").map((a) => a.id)).toEqual([1, 3]);
+    expect(filterArtworks(live, "", "Unknown type").map((a) => a.id)).toEqual([4]);
+  });
+
+  test("RF-38: search and category combine, and work the same on the fallback list", () => {
+    expect(filterArtworks(live, "the", "Painting").map((a) => a.id)).toEqual([3]);
+    expect(filterArtworks(fallback, "plums", "Painting").map((a) => a.id)).toEqual([11]);
+    expect(filterArtworks(fallback, "", "Ceramic").map((a) => a.id)).toEqual([10]);
+  });
+
+  test("RF-38: the input list is not modified", () => {
+    const copy = [...live];
+    filterArtworks(live, "plums", "Painting");
+    expect(live).toEqual(copy);
+  });
+});
+
+describe("keepOrResetCategory", () => {
+  test("RF-53: a category that exists in the new list is kept", () => {
+    expect(keepOrResetCategory("Painting", live)).toBe("Painting");
+    expect(keepOrResetCategory(ALL_CATEGORIES, live)).toBe(ALL_CATEGORIES);
+  });
+
+  test('RF-54: a category missing from the new list falls back to "All"', () => {
+    expect(keepOrResetCategory("Ceramic", live)).toBe(ALL_CATEGORIES);
+    expect(keepOrResetCategory("Unknown type", fallback)).toBe(ALL_CATEGORIES);
   });
 });

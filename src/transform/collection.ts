@@ -1,4 +1,4 @@
-// Gallery list validation and cleaning (plan §5). Pure functions: no I/O, no DOM.
+// Gallery list validation and cleaning, categories and filters (plan §5, §3.3). Pure functions: no I/O, no DOM.
 import type { Artwork, RawListResponse, Result } from "../types.ts";
 import { normalizeArtwork } from "./normalize.ts";
 
@@ -29,4 +29,40 @@ export function parseGalleryList(body: unknown): Result<Artwork[]> {
 
   if (artworks.length === 0) return { ok: false, failure: { kind: "no-artworks" } };
   return { ok: true, value: artworks };
+}
+
+/** The category that means "no category filter" (plan §3.3). */
+export const ALL_CATEGORIES = "All";
+
+/**
+ * Distinct artwork types, in order of first appearance. "Unknown type" appears only when an
+ * artwork has it, because normalize.ts applies that default (RF-27). "All" is not included.
+ */
+export function getCategories(artworks: readonly Artwork[]): string[] {
+  return [...new Set(artworks.map((artwork) => artwork.type))];
+}
+
+/**
+ * Search (title or artist, case-insensitive, trimmed) and category filter over any list, live or
+ * fallback (RF-38). An empty search or "All" does not filter.
+ */
+export function filterArtworks(
+  artworks: readonly Artwork[],
+  search: string,
+  category: string,
+): Artwork[] {
+  const query = search.trim().toLowerCase();
+  return artworks.filter(
+    (artwork) =>
+      (category === ALL_CATEGORIES || artwork.type === category) &&
+      (query === "" ||
+        artwork.title.toLowerCase().includes(query) ||
+        artwork.artist.toLowerCase().includes(query)),
+  );
+}
+
+/** Keeps the selected category if the new list has it (RF-53), otherwise selects "All" (RF-54). */
+export function keepOrResetCategory(category: string, artworks: readonly Artwork[]): string {
+  if (category === ALL_CATEGORIES) return category;
+  return getCategories(artworks).includes(category) ? category : ALL_CATEGORIES;
 }
