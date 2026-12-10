@@ -149,8 +149,12 @@ type GalleryState =
   | { status: "fallback"; artworks: Artwork[]; failure: Failure; retrying: boolean }
   | { status: "unavailable"; failure: Failure; retrying: boolean };          // RF-58–RF-64
 // plus, alongside: search: string; category: string | "All"; detail: DetailState | null
-type DetailState = { artwork: Artwork; phase: "loading" | "loaded" | { failed: Failure } };
+type DetailFailure = Exclude<Failure, { kind: "no-artworks" }>;                // RF-72
+type DetailState = { artwork: Artwork; phase: "loading" | "loaded" | { failed: DetailFailure } };
 ```
+
+A detail failure is any failure type except "no artworks", which does not apply to a single artwork
+(spec "Detail failure messages"); the compiler rejects it in a detail.
 
 The open detail holds its own copy of the artwork, so replacing the gallery list on a successful
 Retry does not touch it (RF-55). A request token on the detail discards stale detail responses if the

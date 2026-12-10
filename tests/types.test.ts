@@ -5,6 +5,7 @@ import * as typesModule from "../src/types.ts";
 import type {
   Artwork,
   ArtworkDetail,
+  DetailFailure,
   DetailState,
   Failure,
   GalleryState,
@@ -106,8 +107,15 @@ describe("types", () => {
     }>();
     expectTypeOf<DetailState>().toEqualTypeOf<{
       artwork: Artwork;
-      phase: "loading" | "loaded" | { failed: Failure };
+      phase: "loading" | "loaded" | { failed: DetailFailure };
     }>();
+  });
+
+  test("RF-72: a detail failure is any failure type except no-artworks", () => {
+    expectTypeOf<DetailFailure["kind"]>().toEqualTypeOf<Exclude<NineKinds, "no-artworks">>();
+    // @ts-expect-error: the compiler rejects "no-artworks" as a detail failure.
+    const phase: DetailState["phase"] = { failed: { kind: "no-artworks" } };
+    expect(phase).toBeDefined();
   });
 
   test("RF-7–RF-29: src/types.ts contains types only (no runtime exports)", () => {

@@ -44,6 +44,9 @@ export type Failure =
   | { kind: "no-artworks" } // gallery only
   | { kind: "malformed-data" };
 
+/** The failure types a detail request can end in: "no artworks" does not apply to a single artwork (RF-72). */
+export type DetailFailure = Exclude<Failure, { kind: "no-artworks" }>;
+
 /** Data functions return a Result instead of throwing (D5). */
 export type Result<T> = { ok: true; value: T } | { ok: false; failure: Failure };
 
@@ -107,5 +110,5 @@ export type GalleryState =
 /** The open detail holds its own copy of the artwork, so a successful Retry does not touch it (RF-55). */
 export type DetailState = {
   artwork: Artwork;
-  phase: "loading" | "loaded" | { failed: Failure };
+  phase: "loading" | "loaded" | { failed: DetailFailure };
 };

@@ -3,10 +3,11 @@
 import { describe, expect, test } from "vitest";
 import {
   FALLBACK_UNAVAILABLE_MESSAGE,
+  detailMessage,
   galleryMessage,
   showsRetry,
 } from "../src/transform/messages.ts";
-import type { Failure } from "../src/types.ts";
+import type { DetailFailure, Failure } from "../src/types.ts";
 
 /** One failure of each of the nine types, with the message the spec table gives for it. */
 const GALLERY_TABLE: ReadonlyArray<readonly [Failure, string]> = [
@@ -114,5 +115,63 @@ describe("fallback unavailable", () => {
 
   test("RF-58: the fallback unavailable message differs from the nine gallery messages", () => {
     expect(ALL_FAILURES.map(galleryMessage)).not.toContain(FALLBACK_UNAVAILABLE_MESSAGE);
+  });
+});
+
+// T15: detail failure messages (spec "Detail failure messages", RF-72).
+
+/** One failure of each of the eight detail types ("no artworks" does not apply), with its spec message. */
+const DETAIL_TABLE: ReadonlyArray<readonly [DetailFailure, string]> = [
+  [
+    { kind: "offline" },
+    "You appear to be offline. Full details for this work could not be loaded.",
+  ],
+  [
+    { kind: "unreachable" },
+    "The Cleveland Museum of Art could not be reached. Full details for this work could not be loaded.",
+  ],
+  [
+    { kind: "access-denied" },
+    "The Cleveland Museum of Art denied access to its collection (error 403). Full details for this work could not be loaded.",
+  ],
+  [
+    { kind: "too-many-requests" },
+    "The Cleveland Museum of Art is receiving too many requests right now (error 429). Full details for this work could not be loaded.",
+  ],
+  [
+    { kind: "server-error", status: 503 },
+    "The Cleveland Museum of Art's server had an error (error 503). Full details for this work could not be loaded.",
+  ],
+  [
+    { kind: "unexpected-response", status: 404 },
+    "The Cleveland Museum of Art returned an unexpected response (error 404). Full details for this work could not be loaded.",
+  ],
+  [
+    { kind: "timeout" },
+    "The Cleveland Museum of Art did not respond within 8 seconds. Full details for this work could not be loaded.",
+  ],
+  [
+    { kind: "malformed-data" },
+    "The Cleveland Museum of Art returned data that could not be read. Full details for this work could not be loaded.",
+  ],
+];
+
+describe("detailMessage", () => {
+  test("RF-72: each of the eight detail failure types shows its message from the spec table, verbatim", () => {
+    expect(DETAIL_TABLE).toHaveLength(8);
+    for (const [failure, message] of DETAIL_TABLE) {
+      expect(detailMessage(failure)).toBe(message);
+    }
+  });
+
+  test("RF-72: the detail messages include the actual status code for server error and unexpected response", () => {
+    expect(detailMessage({ kind: "server-error", status: 500 })).toContain("(error 500)");
+    expect(detailMessage({ kind: "unexpected-response", status: 418 })).toContain("(error 418)");
+  });
+
+  test("RF-72: no detail message mentions a local selection", () => {
+    for (const [failure] of DETAIL_TABLE) {
+      expect(detailMessage(failure)).not.toContain("local selection");
+    }
   });
 });

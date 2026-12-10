@@ -1,36 +1,47 @@
-// Failure → gallery message and Retry visibility (spec "Gallery failure messages"). Pure: no I/O, no DOM.
-import type { Failure } from "../types.ts";
+// Failure → gallery / detail message and Retry visibility (spec "Gallery failure messages" and
+// "Detail failure messages"). Pure: no I/O, no DOM.
+import type { DetailFailure, Failure } from "../types.ts";
 
 const SOURCE = "The Cleveland Museum of Art";
 const LOCAL_SELECTION = "Showing a local selection of works."; // RF-34
+const DETAIL_NOT_LOADED = "Full details for this work could not be loaded."; // RF-72
 
 /** Shown when the local fallback cannot be loaded, read, or is empty (RF-58). Not a `Failure`: it is a state. */
 export const FALLBACK_UNAVAILABLE_MESSAGE = "The artworks are not available right now.";
 
-/** The gallery message for a failure shown together with the fallback artworks (RF-32–RF-37). */
-export function galleryMessage(failure: Failure): string {
+/** The first sentence of a message: what went wrong. Identical in both spec tables. */
+function cause(failure: DetailFailure): string {
   switch (failure.kind) {
     case "offline":
-      return `You appear to be offline. ${LOCAL_SELECTION}`; // RF-35: the only one about the connection
+      return "You appear to be offline."; // RF-35: the only one about the connection
     case "unreachable":
-      return `${SOURCE} could not be reached. ${LOCAL_SELECTION}`;
+      return `${SOURCE} could not be reached.`;
     case "access-denied":
-      return `${SOURCE} denied access to its collection (error 403). ${LOCAL_SELECTION}`;
+      return `${SOURCE} denied access to its collection (error 403).`;
     case "too-many-requests":
-      return `${SOURCE} is receiving too many requests right now (error 429). ${LOCAL_SELECTION}`;
+      return `${SOURCE} is receiving too many requests right now (error 429).`;
     case "server-error":
-      return `${SOURCE}'s server had an error (error ${failure.status}). ${LOCAL_SELECTION}`; // RF-36
+      return `${SOURCE}'s server had an error (error ${failure.status}).`; // RF-36
     case "unexpected-response":
-      return `${SOURCE} returned an unexpected response (error ${failure.status}). ${LOCAL_SELECTION}`; // RF-37
+      return `${SOURCE} returned an unexpected response (error ${failure.status}).`; // RF-37
     case "timeout":
-      return `${SOURCE} did not respond within 8 seconds. ${LOCAL_SELECTION}`;
-    case "no-artworks":
-      return `${SOURCE} returned no works. ${LOCAL_SELECTION}`;
+      return `${SOURCE} did not respond within 8 seconds.`;
     case "malformed-data":
-      return `${SOURCE} returned data that could not be read. ${LOCAL_SELECTION}`;
+      return `${SOURCE} returned data that could not be read.`;
     default:
       return assertNever(failure);
   }
+}
+
+/** The gallery message for a failure shown together with the fallback artworks (RF-32–RF-37). */
+export function galleryMessage(failure: Failure): string {
+  const first = failure.kind === "no-artworks" ? `${SOURCE} returned no works.` : cause(failure);
+  return `${first} ${LOCAL_SELECTION}`;
+}
+
+/** The message shown inside the artwork detail, below the card data (RF-72). */
+export function detailMessage(failure: DetailFailure): string {
+  return `${cause(failure)} ${DETAIL_NOT_LOADED}`;
 }
 
 /** Whether the gallery shows "Retry" next to the message for this failure (RF-43, RF-44). */

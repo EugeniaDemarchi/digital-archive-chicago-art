@@ -113,7 +113,7 @@ Rules for every task:
   say "local selection", only offline mentions the connection, 5xx and unexpected include the status,
   and the Retry set is exactly the 5 listed types.
 
-- [ ] **T15 — Detail messages**
+- [x] **T15 — Detail messages**
   Covers: RF-72 (texts)
   - `messages.ts`: 8 detail messages (no "no-artworks").
   Done when: `messages.test.ts` proves the 8 detail messages match the spec table verbatim.
