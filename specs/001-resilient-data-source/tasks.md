@@ -41,7 +41,7 @@ Rules for every task:
   Done when: `npm run build` emits `public/js/main.js`; `npx serve public` shows the gallery as before
   with no 404 in the network panel.
 
-- [ ] **T4 — Netlify configuration**
+- [x] **T4 — Netlify configuration**
   Covers: — (plan §6.2, D16)
   - `netlify.toml`: `command = "npm test && npm run build"`, `publish = "public"`, `NODE_VERSION = "26"`.
   Done when: `netlify.toml` matches plan §6.2 and `npm test && npm run build` succeeds locally.
