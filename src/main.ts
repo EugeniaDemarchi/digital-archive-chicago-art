@@ -1,4 +1,5 @@
-import { loadImageWithRetry, PLACEHOLDER } from "./ui/image-loader.ts";
+import { PLACEHOLDER } from "./config.ts";
+import { loadImageWithRetry } from "./ui/image-loader.ts";
 import { closeMobileMenu } from "./ui/menu.ts";
 
 const input = document.getElementById("search") as HTMLInputElement;

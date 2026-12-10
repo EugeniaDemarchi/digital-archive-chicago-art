@@ -68,7 +68,7 @@ Rules for every task:
     (`unknown`-friendly), `GalleryState`, `DetailState`. Types only.
   Done when: `npm test` typechecks; `Failure["kind"]` has exactly the nine kinds of plan §3.2.
 
-- [ ] **T8 — Configuration**
+- [x] **T8 — Configuration**
   Covers: RF-1, RF-2, RF-3, RF-4, RF-5 (config part), RF-15 (value)
   - `src/config.ts`: CMA list and detail URLs, `LIMIT = 40`, `TIMEOUT_MS = 8000`, fallback paths, placeholder.
   - `tests/config.test.ts`: gallery URL has the CMA host, `limit=40`, `female_artists=1`, `has_image=1`.
