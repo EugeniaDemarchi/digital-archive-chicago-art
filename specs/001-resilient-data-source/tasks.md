@@ -106,7 +106,7 @@ Rules for every task:
     any list, category kept or reset to "All".
   Done when: `collection.test.ts` passes with tests named `RF-27:`, `RF-38:`, `RF-53:`, `RF-54:`.
 
-- [ ] **T14 — Gallery messages and Retry visibility**
+- [x] **T14 — Gallery messages and Retry visibility**
   Covers: RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-43, RF-44, RF-58 (text)
   - `src/transform/messages.ts`: exhaustive `switch` over `Failure["kind"]`; "fallback unavailable" text.
   Done when: `messages.test.ts` proves the 9 messages match the spec table verbatim, are distinct, all
