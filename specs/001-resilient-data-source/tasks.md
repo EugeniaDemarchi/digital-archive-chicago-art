@@ -75,7 +75,7 @@ Rules for every task:
   - Delete `tests/smoke.test.ts`.
   Done when: `config.test.ts` passes with tests named `RF-1:` to `RF-4:` and `RF-15:`.
 
-- [ ] **T9 — Classify HTTP status**
+- [x] **T9 — Classify HTTP status**
   Covers: RF-11, RF-12, RF-13, RF-14
   - `src/transform/classify.ts` + `tests/classify.test.ts` (403, 429, 500, 503, 599, 404, 301, 418).
   Done when: `classify.test.ts` passes with tests named `RF-11:` to `RF-14:`.
