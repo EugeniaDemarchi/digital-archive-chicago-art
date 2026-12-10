@@ -5,7 +5,7 @@ export type Artwork = {
   id: number;
   /** "Untitled" when missing, empty or whitespace (RF-23). */
   title: string;
-  /** First creator's name, or "Unknown artist" (RF-24, D13). */
+  /** Name of the first creator that has one, or "Unknown artist" (RF-24, D13). */
   artist: string;
   /** CMA `type`, or "Unknown type" (RF-25, RF-27). */
   type: string;

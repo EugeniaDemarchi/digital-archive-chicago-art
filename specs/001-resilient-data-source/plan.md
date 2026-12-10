@@ -18,7 +18,7 @@ Facts about the Cleveland Museum of Art (CMA) API below were checked against the
 | The image CDN (`openaccess-cdn.clevelandart.org`) sends **no** CORS header. | Images display fine in `<img>`, and Node can download them for the fallback. A browser canvas could not resize them without a proxy (one reason that approach was dropped, §6.3). |
 | `images.web` is a JPEG ~325–1263 px wide (median 786), ~40–725 KB; `width`/`height`/`filesize` are JSON **strings**. | Many web images exceed RF-79/RF-80 and must be resized for the fallback. |
 | Query `female_artists=1&cc0=1&has_image=1` → 284 works; 96 have type + description + technique + measurements + creation date + culture, across 16 types. Only **19** of those already have a web image ≤ 843 px and ≤ 150 KB. | Fallback selection is feasible (RF-73–75, RF-81). Selection prefers those 19, so about 5 images need a one-off manual resize (§6.3). |
-| `creators` is an array of `{ description, role, ... }`, e.g. `"Anne Vallayer-Coster (French, 1744–1818)"`, role `artist` or `sculptor`. `culture` is `string[]`. | Artist = first creator; culture joined with ", ". |
+| `creators` is an array of `{ description, role, ... }`, e.g. `"Anne Vallayer-Coster (French, 1744–1818)"`, role `artist` or `sculptor`. `culture` is `string[]`. | Artist = first creator with a usable name (D13); culture joined with ", ". |
 | 22 of 284 descriptions contain inline HTML (`<em>…</em>`). | Tags are stripped and the result shown as plain text (Security NFR, decision Q2). |
 
 ---
@@ -94,7 +94,7 @@ src/
 type Artwork = {
   id: number;
   title: string;          // "Untitled" when missing / empty / whitespace      (RF-23)
-  artist: string;         // first creator's name, or "Unknown artist"          (RF-24)
+  artist: string;         // first creator with a usable name, or "Unknown artist" (RF-24)
   type: string;           // CMA `type`, or "Unknown type"                      (RF-25, RF-27)
   imageUrl?: string;      // absent → placeholder                                (RF-26)
   altText: string;        // `${title} by ${artist}`, same for the placeholder  (RF-28, RF-29)
@@ -216,7 +216,7 @@ Each decision states the alternative that was discarded and why.
 | D10 | Automatic 5xx retry is immediate, with no delay. | Backoff before the retry. | The NFR caps the wait at 16 s (2 × 8 s). Any delay would break it. |
 | D11 | The response body is read with `response.text()` + `JSON.parse` only for 2xx. If `text()` rejects (the connection dropped while reading the body), the result is "source unreachable". If `JSON.parse` fails, it is "malformed data". | `response.json()`, which reports both cases as one rejection. | Separates "invalid JSON" (RF-17) from a dropped connection (decision Q3: the cause is the connection, so Retry makes sense), and never touches the body for non-2xx (RF-10). |
 | D12 | Fallback loading uses plain `fetch` with no classification. Any failure is "fallback unavailable". | Reusing `request.ts` and the nine failure types. | RF-58 treats "cannot be loaded / read / empty" as one state. The fallback is same-origin. |
-| D13 | Artist on card, search and alt text = first creator's `description` up to ` (`. The detail shows the full line. (Confirmed, Q5.) | Showing the full line everywhere. | `"Basket of Plums by Anne Vallayer-Coster"` reads correctly as alt text (RF-28). Nationality and dates belong in the detail. |
+| D13 | Artist on card, search and alt text = `description` up to ` (` of the first creator that has a usable name (non-blank after the cut); "Unknown artist" only if no creator has one. The detail shows the full line. (Confirmed, Q5; "first usable creator" decided 2026-12-10.) | Showing the full line everywhere. | `"Basket of Plums by Anne Vallayer-Coster"` reads correctly as alt text (RF-28). Nationality and dates belong in the detail. |
 | D14 | Retry button is static in `index.html` (`<button id="retry-btn" hidden>`) next to `#status`. | Creating it dynamically. | AGENTS.md: handles queried at load must exist in `index.html`. A native `<button>` is keyboard-reachable for free. |
 | D15 | Fallback images are downloaded unchanged by a Node script. The few that exceed the limits are resized once by hand in an image editor, and tests enforce the limits (§6.3). | Automated resizing (see §6.3). | No image library is allowed, and the resize happens once for about 5 files. A manual step verified by tests is simpler than any tool written for it. |
 | D16 | `npm test` = `tsc --noEmit` (src + tests + tools) then `vitest run`. Netlify runs `npm test && npm run build`. | Typecheck only during build. Tests not run on deploy. | vitest does not typecheck. Running tests in the deploy command makes "tests as a gate" (principle 4) automatic. |

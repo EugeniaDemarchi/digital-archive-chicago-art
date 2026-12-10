@@ -80,9 +80,9 @@ Rules for every task:
   - `src/transform/classify.ts` + `tests/classify.test.ts` (403, 429, 500, 503, 599, 404, 301, 418).
   Done when: `classify.test.ts` passes with tests named `RF-11:` to `RF-14:`.
 
-- [ ] **T10 — Normalize an artwork (card fields)**
+- [x] **T10 — Normalize an artwork (card fields)**
   Covers: RF-23, RF-24, RF-25, RF-26, RF-28, RF-29, RF-21 (record without numeric id rejected)
-  - `src/transform/normalize.ts`: type guards over `unknown`; title / artist (first creator up to ` (`, D13) /
+  - `src/transform/normalize.ts`: type guards over `unknown`; title / artist (first creator with a usable name, up to ` (`, D13) /
     type defaults; `imageUrl` omitted when no image; `altText = "<title> by <artist>"`.
   - Hand-written fixtures in `tests/fixtures/`; `tests/normalize.test.ts`.
   Done when: tests pass for missing / `""` / `"   "` title, no creators, no type, no image, alt text with defaults.
