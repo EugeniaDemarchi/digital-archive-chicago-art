@@ -62,7 +62,7 @@ Rules for every task:
 
 ## Phase 1 — Types and pure transformations
 
-- [ ] **T7 — Shared types**
+- [x] **T7 — Shared types**
   Covers: supports RF-7–RF-20, RF-23–RF-29 (plan §3.1–§3.3)
   - `src/types.ts`: `Artwork`, `ArtworkDetail`, `Failure` (9 kinds), `Result<T>`, raw CMA record types
     (`unknown`-friendly), `GalleryState`, `DetailState`. Types only.
