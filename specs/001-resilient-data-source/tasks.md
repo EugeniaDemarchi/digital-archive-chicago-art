@@ -46,7 +46,7 @@ Rules for every task:
   - `netlify.toml`: `command = "npm test && npm run build"`, `publish = "public"`, `NODE_VERSION = "26"`.
   Done when: `netlify.toml` matches plan §6.2 and `npm test && npm run build` succeeds locally.
 
-- [ ] **T5 — Extract the existing image loader and menu (module-loading smoke check)**
+- [x] **T5 — Extract the existing image loader and menu (module-loading smoke check)**
   Covers: — (plan §2 `ui/image-loader.ts`, `ui/menu.ts`; spec "Out of scope": image retry unchanged)
   - Move `loadImageWithRetry` to `src/ui/image-loader.ts` and the mobile menu / scroll buttons to
     `src/ui/menu.ts`, unchanged; `src/main.ts` imports them with `.ts` specifiers.

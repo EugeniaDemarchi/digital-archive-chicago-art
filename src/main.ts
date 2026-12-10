@@ -1,16 +1,10 @@
+import { loadImageWithRetry, PLACEHOLDER } from "./ui/image-loader.ts";
+import { closeMobileMenu } from "./ui/menu.ts";
+
 const input = document.getElementById("search") as HTMLInputElement;
 const filters = document.getElementById("filters") as HTMLDivElement;
 const state = document.getElementById("status") as HTMLParagraphElement;
 const gallery = document.getElementById("gallery") as HTMLDivElement;
-const hamburgerBtn = document.querySelector(
-  ".hamburger-btn",
-) as HTMLButtonElement;
-const mobileMenu = document.getElementById("mobile-menu") as HTMLElement;
-const closeMenuBtn = document.querySelector(
-  ".close-menu-btn",
-) as HTMLButtonElement;
-const scrollBtn = document.getElementById("scroll-btn") as HTMLButtonElement;
-const scrollToTop = document.getElementById("scroll-to-top") as HTMLElement;
 const modalCard = document.getElementById("modal-card") as HTMLDivElement;
 const modalOverlay = document.getElementById("modal-overlay") as HTMLDivElement;
 const closeModalBtn = document.querySelector(
@@ -60,9 +54,6 @@ const API_URL =
 
 const API_URL_DETAIL = (id: number) =>
   `https://api.artic.edu/api/v1/artworks/${id}?fields=id,title,image_id,thumbnail,artwork_type_title,artist_display,description,short_description,dimensions,medium_display,style_title`;
-
-const PLACEHOLDER =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='843' height='562' viewBox='0 0 843 562'%3E%3Crect width='843' height='562' fill='%23e8e8e8'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' fill='%23999'%3ENo image%3C/text%3E%3C/svg%3E";
 
 //data layer
 class NetworkError extends Error {}
@@ -148,30 +139,6 @@ function renderStatus(
 function clearStatus(): void {
   state.textContent = "";
   state.className = "";
-}
-
-function loadImageWithRetry(
-  img: HTMLImageElement,
-  src: string,
-  maxRetries = 2,
-  delay = 800,
-): void {
-  let attempts = 0;
-
-  const attemptLoad = (): void => {
-    img.onerror = (): void => {
-      attempts++;
-      if (attempts <= maxRetries) {
-        setTimeout(attemptLoad, delay * attempts);
-      } else {
-        img.onerror = null;
-        img.src = PLACEHOLDER;
-      }
-    };
-    img.src = src;
-  };
-
-  attemptLoad();
 }
 
 //card display
@@ -395,47 +362,11 @@ input.addEventListener("input", (): void => {
   timeout = setTimeout(applyFilters, 300);
 });
 
-function toggleMobileMenu(): void {
-  const isOpening = !mobileMenu.classList.contains("open");
-  mobileMenu.classList.toggle("open");
-  hamburgerBtn.classList.toggle("active");
-  document.body.style.overflow = isOpening ? "hidden" : "";
-}
-hamburgerBtn.addEventListener("click", toggleMobileMenu);
-
 function clearActiveButtons(): void {
   document
     .querySelectorAll(".btn-cat")
     .forEach((button) => button.classList.remove("active"));
 }
-
-function closeMobileMenu(): void {
-  mobileMenu.classList.remove("open");
-  hamburgerBtn.classList.remove("active");
-  document.body.style.overflow = "";
-}
-
-closeMenuBtn.addEventListener("click", (): void => {
-  closeMobileMenu();
-});
-
-scrollBtn.addEventListener("click", (): void => {
-  toggleMobileMenu();
-});
-
-window.addEventListener("scroll", (): void => {
-  if (window.scrollY > 1000) {
-    scrollToTop.classList.remove("hidden");
-  } else {
-    scrollToTop.classList.add("hidden");
-  }
-
-  if (window.scrollY > 100) {
-    scrollBtn.classList.add("show");
-  } else {
-    scrollBtn.classList.remove("show");
-  }
-});
 
 //modal-card
 function closeModal(): void {
