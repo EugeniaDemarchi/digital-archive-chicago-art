@@ -198,7 +198,7 @@ Rules for every task:
 
 ## Phase 4 — Orchestration
 
-- [ ] **T28 — Controller: initial load**
+- [x] **T28 — Controller: initial load**
   Covers: RF-31, RF-39
   - `src/app/controller.ts` with fake data deps: gallery → live, or fallback → fallback / unavailable.
   Done when: `controller.test.ts` proves an initial failure shows the fallback with its message and a
