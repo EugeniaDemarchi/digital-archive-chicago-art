@@ -134,6 +134,10 @@ The rules are listed in order of precedence: connection state first, then HTTP s
 - RF-88: THE header long description SHALL name the Cleveland Museum of Art as the live data source.
 - RF-89: THE page SHALL NOT contain any text, including alternative text and metadata, that names the Art Institute of Chicago as the data source.
 
+### Empty search or category result
+- RF-90: IF the search text or the selected category leaves no artwork to show, THEN THE SYSTEM SHALL display the message 'No works found'.
+  This is an empty result, not a failure: it never shows a "Retry" button and does not replace a gallery failure message.
+
 ## Gallery failure messages
 Shown in the gallery together with the fallback artworks (RF-32 to RF-37), except the last row.
 

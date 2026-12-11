@@ -177,15 +177,19 @@ Rules for every task:
   - `src/state/store.ts`: `subscribe` / `dispatch` / `getState` over the reducer.
   Done when: `store.test.ts` proves subscribers are called once per dispatch with the new state.
 
-- [ ] **T26 — View models: cards and status bar**
-  Covers: RF-26, RF-28, RF-29, RF-30, RF-43, RF-44, RF-48, RF-49, RF-58, RF-59
-  - `src/transform/view.ts`: card view (image or placeholder, same alt), gallery view ("Loading…"),
-    status view (message, Retry visible / disabled / "Retrying…").
+- [x] **T26 — View models: cards and status bar**
+  Covers: RF-26, RF-28, RF-29, RF-30, RF-38, RF-43, RF-44, RF-48, RF-49, RF-58, RF-59, RF-90
+  - `src/transform/view.ts`: card view (image or placeholder, same alt), gallery view ("Loading…",
+    "No works found" when the search or category leaves no artwork), status view (message, Retry visible /
+    disabled / "Retrying…").
+  - "No works found" is an empty result, not a failure (RF-90): it never shows Retry and does not replace
+    a gallery failure message.
   - In the unavailable state, the status view shows FALLBACK_UNAVAILABLE_MESSAGE and always shows Retry (RF-59),
     regardless of the stored failure; do not use showsRetry there.
   Done when: `view.test.ts` passes with tests named after each covered RF, including an RF-59 test proving that
   the unavailable state shows FALLBACK_UNAVAILABLE_MESSAGE and Retry even when the stored failure hides Retry
-  (e.g. access-denied).
+  (e.g. access-denied), and an RF-90 test proving that "No works found" appears when the filter leaves no
+  artwork while the status message and Retry stay unchanged.
 
 - [ ] **T27 — View model: detail**
   Covers: RF-68, RF-69, RF-72
@@ -337,7 +341,7 @@ Rules for every task:
 
 - [ ] **T52 — Final validation, RF by RF**
   Covers: all of spec 001
-  - Build a traceability table RF-1 … RF-89 + NFRs → test name(s) or `[MANUAL]` task, by grepping test names.
+  - Build a traceability table RF-1 … RF-90 + NFRs → test name(s) or `[MANUAL]` task, by grepping test names.
   - Run `npm test` and `npm run build`.
-  Done when: every RF-1–RF-81 and the Security NFR has at least one passing test; RF-82–RF-89 and the other
+  Done when: every RF-1–RF-81, RF-90 and the Security NFR has at least one passing test; RF-82–RF-89 and the other
   NFRs map to a checked `[MANUAL]` task; T43–T49 are checked; `npm test` and `npm run build` pass with no errors.
