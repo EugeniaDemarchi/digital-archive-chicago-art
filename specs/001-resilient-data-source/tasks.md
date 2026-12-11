@@ -178,10 +178,14 @@ Rules for every task:
   Done when: `store.test.ts` proves subscribers are called once per dispatch with the new state.
 
 - [ ] **T26 — View models: cards and status bar**
-  Covers: RF-26, RF-28, RF-29, RF-30, RF-43, RF-44, RF-48, RF-49
+  Covers: RF-26, RF-28, RF-29, RF-30, RF-43, RF-44, RF-48, RF-49, RF-58, RF-59
   - `src/transform/view.ts`: card view (image or placeholder, same alt), gallery view ("Loading…"),
     status view (message, Retry visible / disabled / "Retrying…").
-  Done when: `view.test.ts` passes with tests named after each covered RF.
+  - In the unavailable state, the status view shows FALLBACK_UNAVAILABLE_MESSAGE and always shows Retry (RF-59),
+    regardless of the stored failure; do not use showsRetry there.
+  Done when: `view.test.ts` passes with tests named after each covered RF, including an RF-59 test proving that
+  the unavailable state shows FALLBACK_UNAVAILABLE_MESSAGE and Retry even when the stored failure hides Retry
+  (e.g. access-denied).
 
 - [ ] **T27 — View model: detail**
   Covers: RF-68, RF-69, RF-72
