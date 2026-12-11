@@ -3,7 +3,12 @@ import { describe, expect, test, vi } from "vitest";
 import { createController } from "../src/app/controller.ts";
 import type { ControllerDeps } from "../src/app/controller.ts";
 import { createStore } from "../src/state/store.ts";
-import type { Artwork, Failure, Result } from "../src/types.ts";
+import type { Artwork, ArtworkDetail, DetailFailure, Failure, Result } from "../src/types.ts";
+
+/** Detail dep for tests that never open a detail: fails loudly if called. */
+const noDetail: ControllerDeps["detail"] = async () => {
+  throw new Error("detail() must not be called in this test");
+};
 
 const live: Artwork[] = [
   { id: 1, title: "Live one", artist: "Anne Vallayer-Coster", type: "Painting", altText: "Live one by Anne Vallayer-Coster" },
@@ -26,6 +31,7 @@ function setup(galleryResult: Result<Artwork[]>, fallbackResult: Artwork[] | nul
   const deps = {
     gallery: vi.fn<ControllerDeps["gallery"]>(async () => galleryResult),
     loadFallback: vi.fn<ControllerDeps["loadFallback"]>(async () => fallbackResult),
+    detail: noDetail,
   };
   const store = createStore();
   return { deps, store, controller: createController(store, deps) };
@@ -83,6 +89,7 @@ describe("controller start (initial load)", () => {
     const deps: ControllerDeps = {
       gallery: vi.fn(() => pending.promise),
       loadFallback: vi.fn(async () => local),
+      detail: noDetail,
     };
     const store = createStore();
     const started = createController(store, deps).start();
@@ -101,6 +108,7 @@ describe("controller start (initial load)", () => {
     const deps: ControllerDeps = {
       gallery: vi.fn(async () => ok(live)),
       loadFallback: vi.fn(() => slowFallback.promise),
+      detail: noDetail,
     };
     const store = createStore();
     await createController(store, deps).start();
@@ -121,6 +129,7 @@ function sequenced(galleryResults: Result<Artwork[]>[], fallbackResults: (Artwor
   const deps = {
     gallery: vi.fn<ControllerDeps["gallery"]>(),
     loadFallback: vi.fn<ControllerDeps["loadFallback"]>(),
+    detail: noDetail,
   };
   for (const r of galleryResults) deps.gallery.mockResolvedValueOnce(r);
   for (const r of fallbackResults) deps.loadFallback.mockResolvedValueOnce(r);
@@ -225,5 +234,104 @@ describe("controller retry guard", () => {
     await controller.start();
     await controller.retry();
     expect(deps.gallery).toHaveBeenCalledTimes(1);
+  });
+});
+
+// T30: detail flow. `detail` is a fake for `cma.ts` `detail()`, already bound to its request deps.
+const localDetail: ArtworkDetail = { artistFull: "Mary Cassatt (American, 1844–1926)", technique: "drypoint" };
+const liveDetail: ArtworkDetail = { artistFull: "Anne Vallayer-Coster (French, 1744–1818)", technique: "oil on canvas" };
+const localWithDetail: Artwork[] = [{ ...local[0]!, detail: localDetail }];
+
+async function startedIn(mode: "live" | "fallback", detail: ControllerDeps["detail"]) {
+  const deps = {
+    gallery: vi.fn<ControllerDeps["gallery"]>(async () => (mode === "live" ? ok(live) : fail({ kind: "offline" }))),
+    loadFallback: vi.fn<ControllerDeps["loadFallback"]>(async () => localWithDetail),
+    detail: vi.fn(detail),
+  };
+  const store = createStore();
+  const controller = createController(store, deps);
+  await controller.start();
+  return { deps, store, controller };
+}
+
+describe("controller detail in fallback mode", () => {
+  test("RF-65, RF-66: no request; the detail is filled from the fallback data", async () => {
+    const { deps, store, controller } = await startedIn("fallback", noDetail);
+    const artwork = localWithDetail[0]!;
+    await controller.openDetail(artwork);
+    expect(deps.detail).not.toHaveBeenCalled();
+    expect(store.getState().detail).toEqual({ artwork: { ...artwork, detail: localDetail }, phase: "loaded" });
+  });
+
+  test("RF-66: still no request while a Retry from the fallback is running", async () => {
+    const pending = deferred<Result<Artwork[]>>();
+    const { deps, controller } = await startedIn("fallback", noDetail);
+    deps.gallery.mockReturnValueOnce(pending.promise);
+    const retried = controller.retry();
+
+    await controller.openDetail(localWithDetail[0]!);
+    expect(deps.detail).not.toHaveBeenCalled();
+    pending.resolve(fail({ kind: "offline" }));
+    await retried;
+  });
+});
+
+describe("controller detail in live mode", () => {
+  test("RF-67: opens at once with the card data, then makes exactly one request", async () => {
+    const pending = deferred<Result<ArtworkDetail, DetailFailure>>();
+    const { deps, store, controller } = await startedIn("live", () => pending.promise);
+    const artwork = live[0]!;
+
+    const opened = controller.openDetail(artwork);
+    expect(store.getState().detail).toEqual({ artwork, phase: "loading" }); // RF-67, RF-68
+    expect(deps.detail).toHaveBeenCalledTimes(1);
+    expect(deps.detail).toHaveBeenCalledWith(artwork.id);
+
+    pending.resolve({ ok: true, value: liveDetail });
+    await opened;
+    expect(store.getState().detail).toEqual({ artwork: { ...artwork, detail: liveDetail }, phase: "loaded" }); // RF-69
+    expect(deps.detail).toHaveBeenCalledTimes(1);
+  });
+
+  test("a failed request is not retried and keeps the card data (RF-41, RF-71)", async () => {
+    const failure: DetailFailure = { kind: "server-error", status: 503 };
+    const { deps, store, controller } = await startedIn("live", async () => ({ ok: false, failure }));
+    const artwork = live[0]!;
+    await controller.openDetail(artwork);
+    expect(deps.detail).toHaveBeenCalledTimes(1);
+    expect(store.getState().detail).toEqual({ artwork, phase: { failed: failure } });
+  });
+
+  test("closeDetail closes the open detail, and a response that arrives later is ignored", async () => {
+    const pending = deferred<Result<ArtworkDetail, DetailFailure>>();
+    const { store, controller } = await startedIn("live", () => pending.promise);
+
+    const opened = controller.openDetail(live[0]!);
+    controller.closeDetail();
+    expect(store.getState().detail).toBeNull();
+
+    pending.resolve({ ok: true, value: liveDetail });
+    await opened;
+    expect(store.getState().detail).toBeNull();
+  });
+
+  test("a late response for an earlier opening is ignored (request token)", async () => {
+    const first = deferred<Result<ArtworkDetail, DetailFailure>>();
+    const second = deferred<Result<ArtworkDetail, DetailFailure>>();
+    const { deps, store, controller } = await startedIn("live", noDetail);
+    deps.detail.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    const artwork = live[0]!;
+
+    const openedFirst = controller.openDetail(artwork);
+    controller.closeDetail();
+    const openedSecond = controller.openDetail(artwork);
+
+    first.resolve({ ok: true, value: { technique: "stale" } });
+    await openedFirst;
+    expect(store.getState().detail).toEqual({ artwork, phase: "loading" });
+
+    second.resolve({ ok: true, value: liveDetail });
+    await openedSecond;
+    expect(store.getState().detail).toEqual({ artwork: { ...artwork, detail: liveDetail }, phase: "loaded" });
   });
 });

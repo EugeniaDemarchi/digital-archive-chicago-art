@@ -209,8 +209,10 @@ Rules for every task:
   Done when: tests prove Retry calls the live source through `gallery()`, and Retry from unavailable calls
   the live source first, then the fallback.
 
-- [ ] **T30 — Controller: detail flow**
+- [x] **T30 — Controller: detail flow**
   Covers: RF-65, RF-66, RF-67
+  - `openDetail(artwork)` and `closeDetail()` (dispatches `detail-closed`), so `main.ts` talks only to the
+    controller and never dispatches directly.
   Done when: tests prove a detail in fallback mode makes no request and uses fallback data, and a detail
   in live mode makes exactly one request.
 
