@@ -227,6 +227,7 @@ Each decision states the alternative that was discarded and why.
 | D15 | Fallback images are downloaded unchanged by a Node script. The few that exceed the limits are resized once by hand in an image editor, and tests enforce the limits (§6.3). | Automated resizing (see §6.3). | No image library is allowed, and the resize happens once for about 5 files. A manual step verified by tests is simpler than any tool written for it. |
 | D16 | `npm test` = `tsc --noEmit` (src + tests + tools) then `vitest run`. Netlify runs `npm test && npm run build`. | Typecheck only during build. Tests not run on deploy. | vitest does not typecheck. Running tests in the deploy command makes "tests as a gate" (principle 4) automatic. |
 | D17 | Node APIs used by tests and tools are typed by a small local declaration file `types/node-min.d.ts`, covering only the members used. | Adding `@types/node`. | `@types/node` is a third dev dependency, which the constitution does not allow. The browser build does not include this file. |
+| D18 | At startup, `loadFallback()` starts in parallel with the first `gallery()` and its result is kept in memory; the initial load uses it if the live request fails (§5). Retry from `unavailable` still calls `loadFallback()` again (RF-62). | Loading the fallback only after the live request fails. | If the device goes offline, a fallback requested after the failure would fail too, and the visitor would see "unavailable" instead of the fallback with the offline message (RF-31, RF-32). |
 
 ---
 
@@ -255,12 +256,14 @@ gallery():  r = attempt(); if r is server-error → r = attempt()   (RF-39, RF-4
 detail(id): attempt() once, single-record parser                   (RF-41, RF-70)
 ```
 
-Initial load: `loading` → `gallery()` → ok ⇒ `live`; failure ⇒ `loadFallback()` → ok ⇒ `fallback(failure)`,
+Initial load: `loading` → start `gallery()` and `loadFallback()` together; the fallback result is kept in
+memory (D18). `gallery()` ok ⇒ `live`; failure ⇒ wait for the kept fallback result → ok ⇒ `fallback(failure)`,
 else ⇒ `unavailable(failure)`.
 Retry from `fallback`: keep the artworks with `retrying: true` (RF-47–RF-49) → `gallery()` → ok ⇒ `live`.
 Search is kept, and the category is kept or reset to "All" (RF-50–RF-54). Failure ⇒ new failure (RF-56, RF-57).
 Retry from `unavailable`: keep the message (RF-60) → `gallery()` (RF-61) → ok ⇒ `live`; failure ⇒
-`loadFallback()` again (RF-62) → `fallback(new failure)` (RF-63) or `unavailable` (RF-64).
+`loadFallback()` again (RF-62), not the kept result, which already failed → `fallback(new failure)` (RF-63)
+or `unavailable` (RF-64).
 
 ---
 
@@ -394,7 +397,7 @@ can be checked with a grep.
 | `normalize.test.ts` | Missing / `""` / `"   "` title ⇒ "Untitled"; no creators ⇒ "Unknown artist"; no type ⇒ "Unknown type"; no image ⇒ no `imageUrl`; alt text with defaults; culture join; tags stripped as text. | RF-23–RF-26, RF-28, RF-29, RF-81 mapping |
 | `messages.test.ts` | Each of the 9 gallery and 8 detail messages matches the spec tables verbatim; all 9 distinct; "local selection" in all 9; "offline" wording only in offline; status code in 5xx and unexpected; Retry set = exactly the 5 listed types. | RF-32–RF-37, RF-43, RF-44, RF-58, RF-72 |
 | `gallery-state.test.ts` | Reducer transitions: loading view; fallback stays during retry; retrying ⇒ disabled + "Retrying…"; success ⇒ live, message removed, search kept; failure ⇒ new message and Retry visibility; unavailable keeps message while retrying; open detail unchanged by Retry success; detail loading ⇒ loaded / failed keeps card data. | RF-30, RF-47–RF-57, RF-59, RF-60, RF-63, RF-64, RF-67–RF-69, RF-71 |
-| `controller.test.ts` | With fake data deps: initial failure ⇒ fallback shown with message; fallback load fails ⇒ unavailable; Retry calls live source; Retry from unavailable calls live, then fallback; detail in fallback mode makes **no** request; detail in live mode makes one. | RF-31, RF-46, RF-61, RF-62, RF-65, RF-66 |
+| `controller.test.ts` | With fake data deps: at startup `loadFallback()` starts before `gallery()` settles (D18); initial failure ⇒ the kept fallback shown with message; fallback load fails ⇒ unavailable; Retry calls live source; Retry from unavailable calls live, then fallback; detail in fallback mode makes **no** request; detail in live mode makes one. | RF-31, RF-46, RF-61, RF-62, RF-65, RF-66 |
 | `view.test.ts` | Card view: placeholder + same alt when no image; status view: message, Retry visible / disabled / label; detail view: "Loading details…", then details or message. | RF-26, RF-28–RF-30, RF-43, RF-44, RF-48, RF-49, RF-68, RF-72 |
 | `fallback-content.test.ts` | Reads the committed `public/fallback/artworks.json` and images: ≥ 24 distinct ids; ≥ 3 real types; every type present; CC0; `"female"` tag; local image path; file exists; JPEG width ≤ 843 (header parse); size ≤ 150 KB; all five detail fields. A failure names the offending file, which guides the manual resize in §6.3 Step B. | RF-73–RF-81 |
 | `jpeg.test.ts` | The JPEG-header parser reads width and height from baseline and progressive frames, and rejects a file that is not a JPEG. | Supports RF-79 |

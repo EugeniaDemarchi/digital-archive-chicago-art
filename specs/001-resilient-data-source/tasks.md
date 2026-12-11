@@ -143,7 +143,7 @@ Rules for every task:
   - `cma.ts` `detail(id)`: one attempt, single-record parser.
   Done when: `cma.test.ts` proves detail 5xx ⇒ 1 call and an unreadable detail body ⇒ malformed-data.
 
-- [ ] **T20 — Local fallback loader**
+- [x] **T20 — Local fallback loader**
   Covers: RF-31 (data), RF-58 (cannot be loaded / read / empty), RF-65 (fallback carries detail)
   - `src/data/fallback.ts`: plain `fetch` of `fallback/artworks.json` (D12), validate, normalize with detail.
   Done when: `fallback.test.ts` proves network error, non-2xx, invalid JSON and empty list ⇒ unavailable,
