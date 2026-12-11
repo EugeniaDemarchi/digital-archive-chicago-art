@@ -172,7 +172,7 @@ Rules for every task:
   Done when: tests prove the detail keeps card data on failure, stale responses are ignored, and a
   successful Retry does not change an open detail.
 
-- [ ] **T25 — Store**
+- [x] **T25 — Store**
   Covers: —
   - `src/state/store.ts`: `subscribe` / `dispatch` / `getState` over the reducer.
   Done when: `store.test.ts` proves subscribers are called once per dispatch with the new state.
