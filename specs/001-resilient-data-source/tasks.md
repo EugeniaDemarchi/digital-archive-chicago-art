@@ -138,7 +138,7 @@ Rules for every task:
   - `src/data/cma.ts` `gallery()`: attempt → list parser; one immediate retry only for server-error (D10).
   Done when: `cma.test.ts` proves 5xx then ok ⇒ ok (2 calls); 5xx then timeout ⇒ timeout; 429 ⇒ 1 call.
 
-- [ ] **T19 — Detail request**
+- [x] **T19 — Detail request**
   Covers: RF-41, RF-70
   - `cma.ts` `detail(id)`: one attempt, single-record parser.
   Done when: `cma.test.ts` proves detail 5xx ⇒ 1 call and an unreadable detail body ⇒ malformed-data.

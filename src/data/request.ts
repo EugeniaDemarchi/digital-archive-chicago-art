@@ -1,7 +1,7 @@
 // One request attempt (plan §5, §6.4): offline check, timeout, network rejection, status → outcome,
 // 2xx body → JSON. Dependencies are injected so tests pass fakes; no DOM access.
 import { classifyStatus } from "../transform/classify.ts";
-import type { Result } from "../types.ts";
+import type { Failure, Result } from "../types.ts";
 
 export type RequestDeps = {
   /** `window.fetch` in the browser. */
@@ -15,9 +15,13 @@ export type RequestDeps = {
 /**
  * Makes one attempt and returns the outcome without throwing (D5).
  * On 2xx the value is the parsed JSON body, still untrusted (`unknown`); any other status is classified
- * without touching the body (RF-10).
+ * without touching the body (RF-10). An attempt never ends in "no artworks": only the gallery list
+ * parser decides that (RF-19, RF-20).
  */
-export async function attemptRequest(url: string, deps: RequestDeps): Promise<Result<unknown>> {
+export async function attemptRequest(
+  url: string,
+  deps: RequestDeps,
+): Promise<Result<unknown, Exclude<Failure, { kind: "no-artworks" }>>> {
   if (!deps.isOnline()) return { ok: false, failure: { kind: "offline" } }; // RF-7, RF-8
 
   // D8: our own timer and flag, so a rejection after our abort is "timeout" whatever its error name.

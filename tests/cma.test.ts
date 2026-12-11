@@ -1,8 +1,9 @@
 // T18: gallery request with one automatic retry for server errors (plan §5, D10).
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { GALLERY_URL } from "../src/config.ts";
-import { gallery } from "../src/data/cma.ts";
+import { afterEach, describe, expect, expectTypeOf, test, vi } from "vitest";
+import { GALLERY_URL, detailUrl } from "../src/config.ts";
+import { detail, gallery } from "../src/data/cma.ts";
 import type { RequestDeps } from "../src/data/request.ts";
+import type { ArtworkDetail, DetailFailure } from "../src/types.ts";
 import { completeRecord } from "./fixtures/cma-records.ts";
 
 const okBody = JSON.stringify({ info: {}, data: [completeRecord] });
@@ -140,5 +141,86 @@ describe("gallery", () => {
     await vi.advanceTimersByTimeAsync(8000);
     expect(await pending).toEqual({ ok: false, failure: { kind: "timeout" } });
     expect(deps.fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+// T19: detail request — one attempt, single-record parser (plan §5).
+
+const detailBody = (data: unknown) => ok(JSON.stringify({ data }));
+
+describe("detail", () => {
+  test("RF-70: the request goes to the CMA detail URL of the artwork", async () => {
+    const deps = depsAnswering(detailBody(completeRecord));
+    await detail(146148, deps);
+    expect(vi.mocked(deps.fetch).mock.calls[0]?.[0]).toBe(detailUrl(146148));
+  });
+
+  test("RF-70: a 2xx record is read as the artwork's detail fields", async () => {
+    expect(await detail(146148, depsAnswering(detailBody(completeRecord)))).toEqual({
+      ok: true,
+      value: {
+        artistFull: "Anne Vallayer-Coster (French, 1744–1818)",
+        description: "A still life.",
+        technique: "oil on canvas",
+        dimensions: "Unframed: 38 x 46.2 cm (14 15/16 x 18 3/16 in.)",
+        creationDate: "1769",
+        culture: "France",
+      },
+    });
+  });
+
+  test("RF-41: detail 5xx ⇒ server error with 1 request, no automatic retry", async () => {
+    const deps = depsAnswering(status(503), detailBody(completeRecord));
+    expect(await detail(146148, deps)).toEqual({
+      ok: false,
+      failure: { kind: "server-error", status: 503 },
+    });
+    expect(deps.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test("RF-41: no detail failure is retried automatically", async () => {
+    for (const code of [403, 404, 429, 500]) {
+      const deps = depsAnswering(status(code), detailBody(completeRecord));
+      const result = await detail(146148, deps);
+      expect(result.ok, String(code)).toBe(false);
+      expect(deps.fetch, String(code)).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  test("RF-70: a 2xx detail body that is not valid JSON ⇒ malformed data", async () => {
+    const deps = depsAnswering(ok("<html>Maintenance</html>"));
+    expect(await detail(146148, deps)).toEqual({ ok: false, failure: { kind: "malformed-data" } });
+  });
+
+  test("RF-70: a 2xx detail body that cannot be read as an artwork ⇒ malformed data", async () => {
+    const bodies: unknown[] = [
+      {},
+      [],
+      null,
+      "text",
+      { data: null },
+      { data: [] },
+      { data: [completeRecord] },
+      { data: "record" },
+      { data: { title: "No id" } },
+      { data: { id: "146148" } },
+    ];
+    for (const body of bodies) {
+      const deps = depsAnswering(ok(JSON.stringify(body)));
+      expect(await detail(146148, deps), JSON.stringify(body)).toEqual({
+        ok: false,
+        failure: { kind: "malformed-data" },
+      });
+    }
+  });
+
+  test("RF-70: a readable record with no detail fields ⇒ ok with an empty detail", async () => {
+    expect(await detail(1, depsAnswering(detailBody({ id: 1 })))).toEqual({ ok: true, value: {} });
+  });
+
+  test("RF-72: a detail failure is a DetailFailure, so the compiler rules out \"no artworks\"", () => {
+    expectTypeOf(detail).returns.resolves.toEqualTypeOf<
+      { ok: true; value: ArtworkDetail } | { ok: false; failure: DetailFailure }
+    >();
   });
 });

@@ -47,8 +47,13 @@ export type Failure =
 /** The failure types a detail request can end in: "no artworks" does not apply to a single artwork (RF-72). */
 export type DetailFailure = Exclude<Failure, { kind: "no-artworks" }>;
 
-/** Data functions return a Result instead of throwing (D5). */
-export type Result<T> = { ok: true; value: T } | { ok: false; failure: Failure };
+/**
+ * Data functions return a Result instead of throwing (D5). `F` narrows the failures a function can
+ * end in, so the compiler rules out the impossible ones (e.g. "no artworks" in a detail, RF-72).
+ */
+export type Result<T, F extends Failure = Failure> =
+  | { ok: true; value: T }
+  | { ok: false; failure: F };
 
 // Raw CMA data (plan §1, §3.4). Every field is `unknown`: the API is not trusted, so values are
 // narrowed by the type guards in normalize.ts before use (RF-21). Unknown extra keys are allowed.

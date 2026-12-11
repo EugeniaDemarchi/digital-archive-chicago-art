@@ -132,12 +132,14 @@ type Failure =
   | { kind: "no-artworks" }                        // gallery only
   | { kind: "malformed-data" };
 
-type Result<T> = { ok: true; value: T } | { ok: false; failure: Failure };
+type Result<T, F extends Failure = Failure> = { ok: true; value: T } | { ok: false; failure: F };
 ```
 
 The status is carried only where a message needs it (RF-36, RF-37). Data functions return `Result`
 instead of throwing, so the classification is exhaustive and checked by the compiler (`switch` over
-`kind` with a `never` default). "Fallback unavailable" is a **state**, not a `Failure`: it records the
+`kind` with a `never` default). The optional parameter `F` narrows the failures a function can end in
+(default: all nine), so the compiler rules out impossible ones: a detail request returns
+`Result<ArtworkDetail, DetailFailure>`, never "no artworks" (RF-72). "Fallback unavailable" is a **state**, not a `Failure`: it records the
 live failure that caused it so RF-63 can show the right message later.
 
 ### 3.3 Gallery state
