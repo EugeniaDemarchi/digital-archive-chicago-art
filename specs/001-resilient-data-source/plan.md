@@ -237,15 +237,17 @@ attempt():
   fetch(url, { signal })
     rejects & timedOut          → timeout                (RF-15)
     rejects otherwise           → unreachable            (RF-16)
-    resolves                    → clear timer; status decides (RF-9)
+    resolves                    → status decides (RF-9)
       403 → access-denied · 429 → too-many-requests · 5xx → server-error(status)
       other non-2xx → unexpected-response(status)        (RF-11–RF-14, body never read: RF-10)
-      2xx → text() rejects → unreachable                 (connection dropped mid-body, Q3)
+      2xx → text() still pending at 8 s → timeout        (RF-15: the limit covers the body)
+          → text() rejects → unreachable                 (connection dropped mid-body, Q3)
           → JSON.parse fails → malformed-data            (RF-17)
           → no `data` array → malformed-data             (RF-18)
           → empty array → no-artworks                    (RF-19)
           → no record with id → no-artworks              (RF-20, RF-21)
           → dedupe by id (RF-22) → normalize → ok (1–40 works shown as-is, RF-6)
+  the timer is cleared only when the attempt ends        (RF-15: 8 s for the whole attempt)
 
 gallery():  r = attempt(); if r is server-error → r = attempt()   (RF-39, RF-40, RF-42, RF-45)
 detail(id): attempt() once, single-record parser                   (RF-41, RF-70)
@@ -358,11 +360,15 @@ Discarded alternatives:
   Only `false` is trusted. A device that reports `true` without real connectivity ends up as
   `unreachable` or `timeout`, which matches the spec's edge case "loses the connection during a request".
 - **Timeout (RF-15):** an `AbortController` per attempt. `setTimeout(timeoutMs)` sets `timedOut = true`
-  and calls `abort()`. `fetch` resolves when the **status and headers** arrive, so the timer is
-  cleared at that point: "no HTTP response within 8 s" means exactly that the headers did not arrive.
+  and calls `abort()`. The limit covers the **whole attempt**: the status and headers, and for a 2xx the
+  whole body. The timer is cleared only when the attempt ends, so a body that stalls after the headers
+  arrived also ends as `timeout`, and each attempt waits at most 8 s (NFR "Waiting time": 16 s in total
+  with the automatic retry). Reading the body also stops at the abort, even if the body does not
+  observe the signal.
 - **Unreachable (RF-16):** `fetch` rejects (DNS failure, connection refused, connection dropped, CORS
   failure) while `timedOut` is `false`.
-- A rejection after our abort is always `timeout`, even though the browser reports it as `AbortError`.
+- A rejection after our abort, of `fetch` or of the body read, is always `timeout`, even though the browser
+  reports it as `AbortError`.
   The flag, not the error name, decides (D8).
 
 ---

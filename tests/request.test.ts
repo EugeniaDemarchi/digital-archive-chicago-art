@@ -1,5 +1,5 @@
 // T16: one request attempt — offline check, status → outcome, network rejection (plan §5, §6.4).
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { attemptRequest } from "../src/data/request.ts";
 import type { RequestDeps } from "../src/data/request.ts";
 
@@ -118,5 +118,116 @@ describe("attemptRequest", () => {
       ok: false,
       failure: { kind: "unexpected-response", status: 404 },
     });
+  });
+});
+
+// T17: timeout and body reading (plan D8, D11, §6.4).
+
+/** A fetch that never answers and rejects with an AbortError when its signal aborts, like the browser. */
+const hangingFetch: RequestDeps["fetch"] = (_url, init) =>
+  new Promise<Response>((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => {
+      reject(new DOMException("The operation was aborted.", "AbortError"));
+    });
+  });
+
+describe("attemptRequest: timeout", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("RF-15: still waiting at 7 999 ms, timeout at 8 000 ms", async () => {
+    vi.useFakeTimers();
+    let settled: Awaited<ReturnType<typeof attemptRequest>> | undefined;
+    const pending = attemptRequest(URL, makeDeps(hangingFetch)).then((result) => {
+      settled = result;
+    });
+
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(settled).toBeUndefined();
+
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(settled).toEqual({ ok: false, failure: { kind: "timeout" } });
+  });
+
+  test("RF-15: the attempt uses the injected timeout, not a fixed value", async () => {
+    vi.useFakeTimers();
+    const deps: RequestDeps = { ...makeDeps(hangingFetch), timeoutMs: 100 };
+    const pending = attemptRequest(URL, deps);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(await pending).toEqual({ ok: false, failure: { kind: "timeout" } });
+  });
+
+  test("RF-15: the timer is cleared when the attempt ends", async () => {
+    vi.useFakeTimers();
+    await attemptRequest(URL, makeDeps(async () => new Response("{}")));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("RF-15: a 2xx whose body stalls past 8 s ⇒ timeout (the limit covers the whole attempt)", async () => {
+    vi.useFakeTimers();
+    // Headers arrive at once; part of the body arrives, then nothing more. The body ignores the signal.
+    const stalledBody = new ReadableStream<Uint8Array>(
+      {
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('{"data":['));
+        },
+        pull: () => new Promise<void>(() => {}),
+      },
+      { highWaterMark: 0 },
+    );
+    let settled: Awaited<ReturnType<typeof attemptRequest>> | undefined;
+    const pending = attemptRequest(
+      URL,
+      makeDeps(async () => new Response(stalledBody, { status: 200 })),
+    ).then((result) => {
+      settled = result;
+    });
+
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(settled).toBeUndefined();
+
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(settled).toEqual({ ok: false, failure: { kind: "timeout" } });
+  });
+
+  test("RF-16: a rejection before the timeout is unreachable, even if it is an AbortError", async () => {
+    const deps = makeDeps(async () => {
+      throw new DOMException("Aborted by something else", "AbortError");
+    });
+    expect(await attemptRequest(URL, deps)).toEqual({
+      ok: false,
+      failure: { kind: "unreachable" },
+    });
+  });
+});
+
+describe("attemptRequest: 2xx body", () => {
+  test("RF-10: a 2xx body is parsed as JSON and returned", async () => {
+    const deps = makeDeps(async () => new Response('{"data":[{"id":1}]}', { status: 200 }));
+    expect(await attemptRequest(URL, deps)).toEqual({
+      ok: true,
+      value: { data: [{ id: 1 }] },
+    });
+  });
+
+  test("RF-16: a 2xx whose body cannot be read (connection dropped) ⇒ unreachable", async () => {
+    const { response } = unreadableResponse(200);
+    expect(await attemptRequest(URL, makeDeps(async () => response))).toEqual({
+      ok: false,
+      failure: { kind: "unreachable" },
+    });
+  });
+
+  test("RF-17: a 2xx whose body is not valid JSON ⇒ malformed data", async () => {
+    for (const body of ["<html>Maintenance</html>", "", '{"data": [', "undefined"]) {
+      const deps = makeDeps(async () => new Response(body, { status: 200 }));
+      expect(await attemptRequest(URL, deps), JSON.stringify(body)).toEqual({
+        ok: false,
+        failure: { kind: "malformed-data" },
+      });
+    }
   });
 });

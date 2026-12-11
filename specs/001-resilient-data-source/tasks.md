@@ -126,11 +126,12 @@ Rules for every task:
   Done when: `request.test.ts` proves offline ⇒ `fetch` never called; rejection ⇒ unreachable;
   403 with an unreadable body ⇒ access-denied and the body is never read.
 
-- [ ] **T17 — Request attempt: timeout and body reading**
+- [x] **T17 — Request attempt: timeout and body reading**
   Covers: RF-15, RF-16 (body dropped, Q3), RF-17
   - `AbortController` + `setTimeout` + `timedOut` flag (D8); `text()` + `JSON.parse` only for 2xx (D11).
-  Done when: with fake timers, 7 999 ms stays pending and 8 000 ms ⇒ timeout; 2xx whose `text()` rejects ⇒
-  unreachable; 2xx invalid JSON ⇒ malformed-data.
+  Done when: with fake timers, 7 999 ms stays pending and 8 000 ms ⇒ timeout; a 2xx whose body stalls past
+  8 s ⇒ timeout (the limit covers the whole attempt); 2xx whose `text()` rejects ⇒ unreachable; 2xx invalid
+  JSON ⇒ malformed-data.
 
 - [ ] **T18 — Gallery request with automatic 5xx retry**
   Covers: RF-1–RF-4 (request URL), RF-17, RF-18, RF-39, RF-40, RF-42, RF-45

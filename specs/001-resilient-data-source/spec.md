@@ -42,7 +42,7 @@ The rules are listed in order of precedence: connection state first, then HTTP s
 - RF-12: IF the source responds with HTTP status 429, THEN THE SYSTEM SHALL treat it as a "too many requests" failure.
 - RF-13: IF the source responds with an HTTP status from 500 to 599, THEN THE SYSTEM SHALL treat it as a "server error" failure.
 - RF-14: IF the source responds with any HTTP status outside 200–299 that is not 403, 429 or 500–599, THEN THE SYSTEM SHALL treat it as an "unexpected response" failure.
-- RF-15: IF no HTTP response has been received 8 seconds after a request attempt starts, THEN THE SYSTEM SHALL abandon the attempt and treat it as a "timeout" failure.
+- RF-15: IF a request attempt has not finished receiving the HTTP response, including its body, 8 seconds after it starts, THEN THE SYSTEM SHALL abandon the attempt and treat it as a "timeout" failure.
 - RF-16: IF a request attempt ends without any HTTP response before 8 seconds have passed, THEN THE SYSTEM SHALL treat it as a "source unreachable" failure.
 - RF-17: IF the body of a 2xx gallery response is not valid JSON, THEN THE SYSTEM SHALL treat it as a "malformed data" failure.
 - RF-18: IF the body of a 2xx gallery response does not contain a list of artworks, THEN THE SYSTEM SHALL treat it as a "malformed data" failure.
