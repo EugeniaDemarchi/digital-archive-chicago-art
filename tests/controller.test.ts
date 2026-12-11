@@ -115,3 +115,115 @@ describe("controller start (initial load)", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 });
+
+// T29: Retry flows (plan §5). The fakes answer in sequence: first the initial load, then the Retry.
+function sequenced(galleryResults: Result<Artwork[]>[], fallbackResults: (Artwork[] | null)[]) {
+  const deps = {
+    gallery: vi.fn<ControllerDeps["gallery"]>(),
+    loadFallback: vi.fn<ControllerDeps["loadFallback"]>(),
+  };
+  for (const r of galleryResults) deps.gallery.mockResolvedValueOnce(r);
+  for (const r of fallbackResults) deps.loadFallback.mockResolvedValueOnce(r);
+  const store = createStore();
+  return { deps, store, controller: createController(store, deps) };
+}
+
+describe("controller retry from the fallback state", () => {
+  test("RF-46, RF-40: Retry calls the live source again, through gallery(), and does not reload the fallback", async () => {
+    const { deps, controller } = sequenced([fail({ kind: "offline" }), ok(live)], [local]);
+    await controller.start();
+    await controller.retry();
+    expect(deps.gallery).toHaveBeenCalledTimes(2);
+    expect(deps.loadFallback).toHaveBeenCalledTimes(1);
+  });
+
+  test("while the retry is pending, the fallback stays and retrying is on", async () => {
+    const pending = deferred<Result<Artwork[]>>();
+    const { deps, store, controller } = sequenced([fail({ kind: "offline" })], [local]);
+    await controller.start();
+    deps.gallery.mockReturnValueOnce(pending.promise);
+
+    const retried = controller.retry();
+    expect(store.getState().gallery).toMatchObject({ status: "fallback", artworks: local, retrying: true });
+
+    pending.resolve(ok(live));
+    await retried;
+    expect(store.getState().gallery).toEqual({ status: "live", artworks: live });
+  });
+
+  test("Retry fails ⇒ the new failure replaces the old one", async () => {
+    const failure: Failure = { kind: "access-denied" };
+    const { store, controller } = sequenced([fail({ kind: "offline" }), fail(failure)], [local]);
+    await controller.start();
+    await controller.retry();
+    expect(store.getState().gallery).toEqual({ status: "fallback", artworks: local, failure, retrying: false });
+  });
+});
+
+describe("controller retry from the unavailable state", () => {
+  test("RF-61: the live source is called first; success ⇒ live, no fallback load", async () => {
+    const { deps, store, controller } = sequenced([fail({ kind: "timeout" }), ok(live)], [null]);
+    await controller.start();
+    await controller.retry();
+    expect(deps.gallery).toHaveBeenCalledTimes(2);
+    expect(deps.loadFallback).toHaveBeenCalledTimes(1); // only the initial one
+    expect(store.getState().gallery).toEqual({ status: "live", artworks: live });
+  });
+
+  test("RF-62: live fails ⇒ the fallback is loaded again, after the live source", async () => {
+    const order: string[] = [];
+    const { deps, store, controller } = sequenced([fail({ kind: "timeout" })], [null]);
+    await controller.start();
+    const failure: Failure = { kind: "server-error", status: 502 };
+    deps.gallery.mockImplementationOnce(async () => (order.push("gallery"), fail(failure)));
+    deps.loadFallback.mockImplementationOnce(async () => (order.push("fallback"), local));
+
+    await controller.retry();
+    expect(order).toEqual(["gallery", "fallback"]);
+    expect(store.getState().gallery).toEqual({ status: "fallback", artworks: local, failure, retrying: false });
+  });
+
+  test("RF-64: live and fallback fail again ⇒ still unavailable", async () => {
+    const failure: Failure = { kind: "unreachable" };
+    const { deps, store, controller } = sequenced([fail({ kind: "timeout" }), fail(failure)], [null, null]);
+    await controller.start();
+    await controller.retry();
+    expect(deps.loadFallback).toHaveBeenCalledTimes(2);
+    expect(store.getState().gallery).toEqual({ status: "unavailable", failure, retrying: false });
+  });
+
+  test("while the retry is pending, the unavailable state stays with retrying on (RF-60)", async () => {
+    const pending = deferred<Result<Artwork[]>>();
+    const { deps, store, controller } = sequenced([fail({ kind: "timeout" })], [null]);
+    await controller.start();
+    deps.gallery.mockReturnValueOnce(pending.promise);
+    deps.loadFallback.mockResolvedValueOnce(null);
+
+    const retried = controller.retry();
+    expect(store.getState().gallery).toMatchObject({ status: "unavailable", retrying: true });
+    pending.resolve(fail({ kind: "timeout" }));
+    await retried;
+  });
+});
+
+describe("controller retry guard", () => {
+  test("Retry does nothing while a retry is already in progress (RF-48)", async () => {
+    const pending = deferred<Result<Artwork[]>>();
+    const { deps, controller } = sequenced([fail({ kind: "offline" })], [local]);
+    await controller.start();
+    deps.gallery.mockReturnValueOnce(pending.promise);
+
+    const first = controller.retry();
+    await controller.retry();
+    expect(deps.gallery).toHaveBeenCalledTimes(2); // initial + first retry only
+    pending.resolve(ok(live));
+    await first;
+  });
+
+  test("Retry does nothing in the live state", async () => {
+    const { deps, controller } = sequenced([ok(live)], [local]);
+    await controller.start();
+    await controller.retry();
+    expect(deps.gallery).toHaveBeenCalledTimes(1);
+  });
+});

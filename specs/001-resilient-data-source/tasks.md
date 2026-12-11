@@ -204,7 +204,7 @@ Rules for every task:
   Done when: `controller.test.ts` proves an initial failure shows the fallback with its message and a
   fallback failure leads to unavailable.
 
-- [ ] **T29 — Controller: Retry flows**
+- [x] **T29 — Controller: Retry flows**
   Covers: RF-40, RF-46, RF-61, RF-62
   Done when: tests prove Retry calls the live source through `gallery()`, and Retry from unavailable calls
   the live source first, then the fallback.
