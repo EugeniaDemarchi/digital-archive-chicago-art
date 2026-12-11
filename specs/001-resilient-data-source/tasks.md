@@ -191,8 +191,8 @@ Rules for every task:
   (e.g. access-denied), and an RF-90 test proving that "No works found" appears when the filter leaves no
   artwork while the status message and Retry stay unchanged.
 
-- [ ] **T27 — View model: detail**
-  Covers: RF-68, RF-69, RF-72
+- [x] **T27 — View model: detail**
+  Covers: RF-68, RF-69, RF-72, RF-91, RF-92
   Done when: `view.test.ts` proves "Loading details…" while loading, full details when loaded, and the
   detail message below the card data when failed.
 
@@ -270,7 +270,7 @@ Rules for every task:
   Done when: `npm test` and `npm run build` pass.
 
 - [ ] **T40 — Detail renderer**
-  Covers: RF-67, RF-68, RF-69, RF-71, RF-72 (applied to the DOM)
+  Covers: RF-67, RF-68, RF-69, RF-71, RF-72 (applied to the DOM), RF-91, RF-92
   - `src/ui/render-detail.ts`: modal with card data, "Loading details…", details or detail message;
     keyboard behavior of the modal unchanged.
   Done when: `npm test` and `npm run build` pass.
@@ -341,7 +341,7 @@ Rules for every task:
 
 - [ ] **T52 — Final validation, RF by RF**
   Covers: all of spec 001
-  - Build a traceability table RF-1 … RF-90 + NFRs → test name(s) or `[MANUAL]` task, by grepping test names.
+  - Build a traceability table RF-1 … RF-92 + NFRs → test name(s) or `[MANUAL]` task, by grepping test names.
   - Run `npm test` and `npm run build`.
-  Done when: every RF-1–RF-81, RF-90 and the Security NFR has at least one passing test; RF-82–RF-89 and the other
+  Done when: every RF-1–RF-81, RF-90–RF-92 and the Security NFR has at least one passing test; RF-82–RF-89 and the other
   NFRs map to a checked `[MANUAL]` task; T43–T49 are checked; `npm test` and `npm run build` pass with no errors.

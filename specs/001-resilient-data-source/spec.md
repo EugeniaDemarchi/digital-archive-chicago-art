@@ -138,6 +138,10 @@ The rules are listed in order of precedence: connection state first, then HTTP s
 - RF-90: IF the search text or the selected category leaves no artwork to show, THEN THE SYSTEM SHALL display the message 'No works found'.
   This is an empty result, not a failure: it never shows a "Retry" button and does not replace a gallery failure message.
 
+### Artwork detail fields
+- RF-91: THE artwork detail SHALL label its fields, in this order: "Artist", "Date", "Culture", "Technique", "Dimensions", "Description".
+- RF-92: IF a detail field has no value, THEN THE SYSTEM SHALL NOT display that field or its label.
+
 ## Gallery failure messages
 Shown in the gallery together with the fallback artworks (RF-32 to RF-37), except the last row.
 

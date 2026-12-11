@@ -2,9 +2,9 @@
 // Pure: no I/O, no DOM.
 import { PLACEHOLDER } from "../config.ts";
 import type { AppState } from "../state/gallery-state.ts";
-import type { Artwork } from "../types.ts";
+import type { Artwork, ArtworkDetail } from "../types.ts";
 import { filterArtworks } from "./collection.ts";
-import { FALLBACK_UNAVAILABLE_MESSAGE, galleryMessage, showsRetry } from "./messages.ts";
+import { detailMessage, FALLBACK_UNAVAILABLE_MESSAGE, galleryMessage, showsRetry } from "./messages.ts";
 
 export type CardView = {
   id: number;
@@ -32,6 +32,20 @@ export type GalleryView = {
 };
 
 export type RetryView = { label: "Retry" | "Retrying…"; disabled: boolean };
+
+/** One labelled detail field, as plain text. */
+export type DetailField = { label: string; value: string };
+
+/** The open artwork detail. The card data is always shown (RF-67, RF-71); at most one of the rest is set. */
+export type DetailView = {
+  card: CardView;
+  /** "Loading details…" while the detail request is in progress (RF-68). */
+  loading: "Loading details…" | null;
+  /** The full details once loaded (RF-69): labelled, in the RF-91 order, fields without a value left out (RF-92). */
+  details: DetailField[] | null;
+  /** The detail message for the failure, shown below the card data (RF-72). */
+  message: string | null;
+};
 
 export type StatusView = {
   message: string | null;
@@ -84,4 +98,37 @@ export function statusView(state: AppState): StatusView {
     case "unavailable": // RF-58; Retry always, whatever the stored failure (RF-59, RF-60, RF-64)
       return { message: FALLBACK_UNAVAILABLE_MESSAGE, retry: retryButton(gallery.retrying) };
   }
+}
+
+/** Detail labels and their order (RF-91). */
+const DETAIL_FIELDS: readonly (readonly [label: string, key: keyof ArtworkDetail])[] = [
+  ["Artist", "artistFull"],
+  ["Date", "creationDate"],
+  ["Culture", "culture"],
+  ["Technique", "technique"],
+  ["Dimensions", "dimensions"],
+  ["Description", "description"],
+];
+
+/** Labelled fields in the RF-91 order; a missing, empty or blank value is left out with its label (RF-92). */
+function detailFields(detail: ArtworkDetail): DetailField[] {
+  const fields: DetailField[] = [];
+  for (const [label, key] of DETAIL_FIELDS) {
+    const value = detail[key];
+    if (value !== undefined && value.trim() !== "") fields.push({ label, value });
+  }
+  return fields;
+}
+
+export function detailView(state: AppState): DetailView | null {
+  const { detail } = state;
+  if (detail === null) return null;
+  const card = cardView(detail.artwork);
+  if (detail.phase === "loading") {
+    return { card, loading: "Loading details…", details: null, message: null }; // RF-68
+  }
+  if (detail.phase === "loaded") {
+    return { card, loading: null, details: detailFields(detail.artwork.detail ?? {}), message: null }; // RF-69
+  }
+  return { card, loading: null, details: null, message: detailMessage(detail.phase.failed) }; // RF-72
 }
