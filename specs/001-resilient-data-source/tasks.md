@@ -120,7 +120,7 @@ Rules for every task:
 
 ## Phase 2 — Data access (injected dependencies, no DOM)
 
-- [ ] **T16 — Request attempt: offline check, status, network rejection**
+- [x] **T16 — Request attempt: offline check, status, network rejection**
   Covers: RF-7, RF-8, RF-9, RF-10, RF-16 (rejection), RF-11–RF-14 (wiring)
   - `src/data/request.ts` with `{ fetch, isOnline, timeoutMs }` injected; returns `Result`.
   Done when: `request.test.ts` proves offline ⇒ `fetch` never called; rejection ⇒ unreachable;
