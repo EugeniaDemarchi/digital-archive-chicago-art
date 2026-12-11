@@ -133,7 +133,7 @@ Rules for every task:
   8 s ⇒ timeout (the limit covers the whole attempt); 2xx whose `text()` rejects ⇒ unreachable; 2xx invalid
   JSON ⇒ malformed-data.
 
-- [ ] **T18 — Gallery request with automatic 5xx retry**
+- [x] **T18 — Gallery request with automatic 5xx retry**
   Covers: RF-1–RF-4 (request URL), RF-17, RF-18, RF-39, RF-40, RF-42, RF-45
   - `src/data/cma.ts` `gallery()`: attempt → list parser; one immediate retry only for server-error (D10).
   Done when: `cma.test.ts` proves 5xx then ok ⇒ ok (2 calls); 5xx then timeout ⇒ timeout; 429 ⇒ 1 call.
