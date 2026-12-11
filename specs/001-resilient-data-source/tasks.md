@@ -166,7 +166,7 @@ Rules for every task:
   Done when: tests prove the message stays during retry; fallback loads ⇒ fallback with the live failure
   message; fallback fails again ⇒ unavailable with Retry.
 
-- [ ] **T24 — Detail reducer**
+- [x] **T24 — Detail reducer**
   Covers: RF-55, RF-67, RF-68, RF-69, RF-71
   - Detail opens with the card data, `loading` → `loaded` | `failed`; request token discards stale responses.
   Done when: tests prove the detail keeps card data on failure, stale responses are ignored, and a

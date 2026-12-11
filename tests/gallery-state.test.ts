@@ -1,9 +1,9 @@
-// T21–T22: gallery reducer, initial load and Retry from the fallback state (plan §3.3, §5, D6).
+// T21–T24: gallery and detail reducer (plan §3.3, §5, D6).
 import { describe, expect, test } from "vitest";
 import { initialState, reduce } from "../src/state/gallery-state.ts";
 import { showsRetry } from "../src/transform/messages.ts";
 import type { AppState } from "../src/state/gallery-state.ts";
-import type { Artwork, Failure } from "../src/types.ts";
+import type { Artwork, ArtworkDetail, DetailFailure, Failure } from "../src/types.ts";
 
 const artwork = (id: number, title: string): Artwork => ({
   id,
@@ -20,7 +20,13 @@ const serverError: Failure = { kind: "server-error", status: 503 };
 
 describe("gallery reducer: initial load", () => {
   test("RF-30: the gallery starts loading, with no search, all categories and no detail", () => {
-    expect(initialState).toEqual({ gallery: { status: "loading" }, search: "", category: "All", detail: null });
+    expect(initialState).toEqual({
+      gallery: { status: "loading" },
+      search: "",
+      category: "All",
+      detail: null,
+      detailRequest: 0,
+    });
   });
 
   test("RF-30: live artworks loaded ⇒ live with those artworks", () => {
@@ -174,5 +180,88 @@ describe("gallery reducer: Retry from the unavailable state", () => {
 
   test("RF-60: a live failure alone does not leave the unavailable state (the fallback is tried next)", () => {
     expect(reduce(retrying, { type: "retry-failed", failure: timeout })).toEqual(retrying);
+  });
+});
+
+describe("detail reducer", () => {
+  const card = artwork(1, "Live one");
+  const other = artwork(2, "Live two");
+  const fullDetail: ArtworkDetail = {
+    artistFull: "Anne Vallayer-Coster (French, 1744–1818)",
+    technique: "oil on canvas",
+    creationDate: "1769",
+  };
+  const live = reduce(initialState, { type: "live-loaded", artworks: liveArtworks });
+  const opened = reduce(live, { type: "detail-opened", artwork: card });
+  const request = opened.detailRequest;
+
+  test("RF-67: opening a detail shows the card data at once", () => {
+    expect(opened.detail?.artwork).toEqual(card);
+  });
+
+  test("RF-68: an opened detail is loading until its request ends", () => {
+    expect(opened.detail?.phase).toBe("loading");
+  });
+
+  test("RF-67: each opening starts a new detail request", () => {
+    const reopened = reduce(reduce(opened, { type: "detail-closed" }), { type: "detail-opened", artwork: card });
+    expect(request).toBeGreaterThan(live.detailRequest);
+    expect(reopened.detailRequest).toBeGreaterThan(request);
+  });
+
+  test("RF-69: success ⇒ loaded, with the full details added to the card data", () => {
+    const state = reduce(opened, { type: "detail-loaded", request, detail: fullDetail });
+    expect(state.detail).toEqual({ artwork: { ...card, detail: fullDetail }, phase: "loaded" });
+  });
+
+  test("RF-71: failure ⇒ the card data is kept and the failure is recorded for its message", () => {
+    const failure: DetailFailure = { kind: "server-error", status: 502 };
+    const state = reduce(opened, { type: "detail-failed", request, failure });
+    expect(state.detail).toEqual({ artwork: card, phase: { failed: failure } });
+  });
+
+  test("RF-71: closing the detail removes it", () => {
+    expect(reduce(opened, { type: "detail-closed" }).detail).toBeNull();
+  });
+
+  test("RF-69: a response for a closed detail is ignored", () => {
+    const closed = reduce(opened, { type: "detail-closed" });
+    expect(reduce(closed, { type: "detail-loaded", request, detail: fullDetail })).toEqual(closed);
+    expect(reduce(closed, { type: "detail-failed", request, failure: offline })).toEqual(closed);
+  });
+
+  test("RF-69: a stale response for a previously opened artwork does not change the open detail", () => {
+    const switched = reduce(reduce(opened, { type: "detail-closed" }), { type: "detail-opened", artwork: other });
+    expect(reduce(switched, { type: "detail-loaded", request, detail: fullDetail })).toEqual(switched);
+    expect(reduce(switched, { type: "detail-failed", request, failure: offline })).toEqual(switched);
+  });
+
+  test("RF-71: a stale failure for the same artwork, closed and opened again, does not replace loading", () => {
+    const reopened = reduce(reduce(opened, { type: "detail-closed" }), { type: "detail-opened", artwork: card });
+    expect(reduce(reopened, { type: "detail-failed", request, failure: offline }).detail?.phase).toBe("loading");
+  });
+
+  test("RF-55: a successful Retry does not change an open detail", () => {
+    const inFallback = reduce(initialState, {
+      type: "fallback-loaded",
+      artworks: fallbackArtworks,
+      failure: offline,
+    });
+    const fallbackCard = fallbackArtworks[0];
+    if (fallbackCard === undefined) throw new Error("fixture has no artwork");
+    const withDetail = reduce(inFallback, { type: "detail-opened", artwork: fallbackCard });
+    const retried = reduce(reduce(withDetail, { type: "retry-started" }), {
+      type: "live-loaded",
+      artworks: liveArtworks,
+    });
+    expect(retried.gallery.status).toBe("live");
+    expect(retried.detail).toEqual(withDetail.detail);
+  });
+
+  test("RF-55: the open detail holds its own copy of the artwork", () => {
+    const listed = artwork(3, "Listed");
+    const state = reduce(live, { type: "detail-opened", artwork: listed });
+    listed.title = "Changed after opening";
+    expect(state.detail?.artwork.title).toBe("Listed");
   });
 });

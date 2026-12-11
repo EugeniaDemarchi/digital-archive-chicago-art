@@ -150,7 +150,7 @@ type GalleryState =
   | { status: "live"; artworks: Artwork[] }
   | { status: "fallback"; artworks: Artwork[]; failure: Failure; retrying: boolean }
   | { status: "unavailable"; failure: Failure; retrying: boolean };          // RF-58–RF-64
-// plus, alongside: search: string; category: string | "All"; detail: DetailState | null
+// plus, alongside: search: string; category: string | "All"; detail: DetailState | null; detailRequest: number
 type DetailFailure = Exclude<Failure, { kind: "no-artworks" }>;                // RF-72
 type DetailState = { artwork: Artwork; phase: "loading" | "loaded" | { failed: DetailFailure } };
 ```
@@ -159,8 +159,10 @@ A detail failure is any failure type except "no artworks", which does not apply 
 (spec "Detail failure messages"); the compiler rejects it in a detail.
 
 The open detail holds its own copy of the artwork, so replacing the gallery list on a successful
-Retry does not touch it (RF-55). A request token on the detail discards stale detail responses if the
-visitor closes or opens another artwork before the response arrives.
+Retry does not touch it (RF-55). A request token discards stale detail responses if the visitor closes
+or opens another artwork before the response arrives. The token lives in `AppState` next to the detail,
+not inside `DetailState`, so it is never reset when a detail is closed: a response for an earlier opening
+stays stale even if the same artwork is opened again.
 
 ### 3.4 Local fallback format — `public/fallback/artworks.json`
 
