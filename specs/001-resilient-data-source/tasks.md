@@ -156,12 +156,12 @@ Rules for every task:
   - `src/state/gallery-state.ts`: `loading` → `live` | `fallback(failure)` | `unavailable(failure)`.
   Done when: `gallery-state.test.ts` passes for the three outcomes of the initial load.
 
-- [ ] **T22 — Gallery reducer: Retry from the fallback state**
+- [x] **T22 — Gallery reducer: Retry from the fallback state**
   Covers: RF-47, RF-48, RF-49, RF-50, RF-51, RF-52, RF-53, RF-54, RF-56, RF-57
   Done when: tests prove the fallback stays visible with `retrying: true`; success ⇒ live, no message,
   search kept, category kept or "All"; failure ⇒ new failure and the matching Retry visibility.
 
-- [ ] **T23 — Gallery reducer: Retry from the unavailable state**
+- [x] **T23 — Gallery reducer: Retry from the unavailable state**
   Covers: RF-59, RF-60, RF-63, RF-64
   Done when: tests prove the message stays during retry; fallback loads ⇒ fallback with the live failure
   message; fallback fails again ⇒ unavailable with Retry.
