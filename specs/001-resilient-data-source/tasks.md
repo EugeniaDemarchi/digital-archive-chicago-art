@@ -151,7 +151,7 @@ Rules for every task:
 
 ## Phase 3 — State and view models
 
-- [ ] **T21 — Gallery reducer: initial load**
+- [x] **T21 — Gallery reducer: initial load**
   Covers: RF-30, RF-31
   - `src/state/gallery-state.ts`: `loading` → `live` | `fallback(failure)` | `unavailable(failure)`.
   Done when: `gallery-state.test.ts` passes for the three outcomes of the initial load.
