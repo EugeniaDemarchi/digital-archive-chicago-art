@@ -231,6 +231,7 @@ Each decision states the alternative that was discarded and why.
 | D17 | Node APIs used by tests and tools are typed by a small local declaration file `types/node-min.d.ts`, covering only the members used. | Adding `@types/node`. | `@types/node` is a third dev dependency, which the constitution does not allow. The browser build does not include this file. |
 | D18 | At startup, `loadFallback()` starts in parallel with the first `gallery()` and its result is kept in memory; the initial load uses it if the live request fails (§5). Retry from `unavailable` still calls `loadFallback()` again (RF-62). | Loading the fallback only after the live request fails. | If the device goes offline, a fallback requested after the failure would fail too, and the visitor would see "unavailable" instead of the fallback with the offline message (RF-31, RF-32). |
 | D19 | `retry()` in the controller ignores the call while a retry is running, or when the gallery is not in `fallback` or `unavailable`. RF-48 is enforced in the controller as well as in the UI (defense in depth). | Relying only on the disabled "Retry" button. | A second call that slips past the UI (a double activation before the button re-renders, or a future caller other than the button) would start a second `gallery()` and could dispatch results out of order. The guard keeps one Retry at a time whatever the caller does. |
+| D20 | The gallery URL has no `fields=` parameter: `limit=40&female_artists=1&has_image=1` only. (Confirmed 2026-12-10.) | Limiting the response with `fields=...` to the keys the site uses. | The API does not strictly honor `fields` (extra keys come back, §1), and the parser ignores unknown keys, so it would not change behavior. Limiting fields remains a possible future performance improvement. |
 
 ---
 
@@ -320,16 +321,18 @@ the site never runs them.
 Node 26 runs the `.ts` file directly by stripping types. The script:
 1. Fetches `?female_artists=1&cc0=1&has_image=1&limit=1000` with Node's built-in `fetch`.
 2. Keeps records with `share_license_status === "CC0"`, `artists_tags` including `"female"`, a real
-   `type`, and non-empty description, technique, measurements, creation date and culture
-   (RF-75–RF-77, RF-81).
+   `type`, non-empty description, technique, measurements, creation date and culture, and an
+   `images.web.url` to download (RF-75–RF-78, RF-81).
 3. Picks 24 works (RF-73) in two passes:
    - **First pass:** records whose web image already fits (`images.web.width` ≤ 843 and
-     `images.web.filesize` ≤ 150 KB), spread across types. 19 such records exist today.
+     `images.web.filesize` ≤ 150 KB), spread across types. 19 such records exist today. If these
+     cover fewer than 3 types, it leaves one slot free for each missing type.
    - **Second pass:** only if the first gives fewer than 24 works or fewer than 3 types (RF-74), it
      fills the gap from the rest, choosing types that are not yet represented first, then the
-     smallest images.
+     smallest images (smallest file size, then smallest width).
 
-   It aborts with a clear error if fewer than 24 records qualify in total.
+   It aborts with a clear error if fewer than 24 records qualify in total, or if they cover fewer
+   than 3 types.
 4. Downloads each `images.web.url` with `fetch`, unchanged, to `public/fallback/images/<id>.jpg`.
    It **never overwrites** an existing file, so running it again cannot undo a manual resize.
 5. Writes `public/fallback/artworks.json` (§3.4).
