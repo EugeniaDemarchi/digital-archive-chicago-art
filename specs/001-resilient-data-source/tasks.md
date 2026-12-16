@@ -247,7 +247,7 @@ Rules for every task:
 
 ## Phase 6 — Interface
 
-- [ ] **T36 — Page text and metadata**
+- [x] **T36 — Page text and metadata**
   Covers: RF-82, RF-83, RF-84, RF-85, RF-86, RF-87, RF-88, RF-89
   - `public/index.html`: tab title, meta description, Open Graph title and description, heading,
     subheading and long description name the CMA and women artists; no AIC text remains.
