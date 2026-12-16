@@ -223,7 +223,7 @@ Rules for every task:
   - `tools/fallback/jpeg.ts`: pure function, bytes → `{ width, height }` or error.
   Done when: `jpeg.test.ts` reads baseline and progressive frames and rejects a non-JPEG.
 
-- [ ] **T32 — Fallback selection logic**
+- [x] **T32 — Fallback selection logic**
   Covers: RF-73, RF-74, RF-75, RF-76, RF-77, RF-81 (selection)
   - `tools/fallback/select.ts`: fetch the query of plan §6.3; filter (CC0, `"female"`, real type, five detail
     fields); pick 24 in two passes; abort if fewer than 24 qualify. Script `fallback:select` in `package.json`.

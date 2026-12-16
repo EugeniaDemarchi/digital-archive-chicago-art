@@ -10,7 +10,8 @@
   "scripts": {
     "test": "tsc -p tsconfig.json --noEmit && vitest run",
     "build": "tsc -p tsconfig.build.json",
-    "watch": "tsc -p tsconfig.build.json --watch"
+    "watch": "tsc -p tsconfig.build.json --watch",
+    "fallback:select": "node tools/fallback/select.ts"
   },
   "keywords": [],
   "author": "Eugenia Demarchi",

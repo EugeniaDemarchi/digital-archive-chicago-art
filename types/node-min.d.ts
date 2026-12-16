@@ -27,6 +27,11 @@ declare module "node:url" {
   export function fileURLToPath(url: string | URL): string;
 }
 
+/** True when the module is the entry point (`node file.ts`), false when imported. */
+interface ImportMeta {
+  main: boolean;
+}
+
 declare var process: {
   argv: string[];
   exitCode: number | undefined;
