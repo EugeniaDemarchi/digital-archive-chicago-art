@@ -235,12 +235,12 @@ Rules for every task:
     `public/fallback/artworks.json` (plan §3.4); print the images that exceed a limit.
   Done when: `npm run fallback:select` creates 24 images and the JSON; running it again changes no image.
 
-- [ ] **T34 — [MANUAL] Resize the oversized fallback images**
+- [x] **T34 — [MANUAL] Resize the oversized fallback images**
   Covers: RF-79, RF-80
   - For each image in the T33 report: resize to 843 px wide if wider, export as JPEG ≤ 150 KB to the same path (plan §6.3 Step B).
   Done when: every image listed in the T33 report is at most 843 px wide and at most 150 KB (153,600 bytes).
 
-- [ ] **T35 — Fallback content tests**
+- [x] **T35 — Fallback content tests**
   Covers: RF-73, RF-74, RF-75, RF-76, RF-77, RF-78, RF-79, RF-80, RF-81
   - `tests/fallback-content.test.ts` over the committed JSON and images; failures name the offending file.
   Done when: `fallback-content.test.ts` passes completely and `npm test` is green.
