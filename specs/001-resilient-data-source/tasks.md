@@ -218,7 +218,7 @@ Rules for every task:
 
 ## Phase 5 — Local fallback content
 
-- [ ] **T31 — JPEG header parser**
+- [x] **T31 — JPEG header parser**
   Covers: supports RF-79
   - `tools/fallback/jpeg.ts`: pure function, bytes → `{ width, height }` or error.
   Done when: `jpeg.test.ts` reads baseline and progressive frames and rejects a non-JPEG.
