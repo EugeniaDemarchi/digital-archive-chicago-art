@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { initialState, reduce } from "../src/state/gallery-state.ts";
 import { showsRetry } from "../src/transform/messages.ts";
+import { galleryView } from "../src/transform/view.ts";
 import type { AppState } from "../src/state/gallery-state.ts";
 import type { Artwork, ArtworkDetail, DetailFailure, Failure } from "../src/types.ts";
 
@@ -263,5 +264,38 @@ describe("detail reducer", () => {
     const state = reduce(live, { type: "detail-opened", artwork: listed });
     listed.title = "Changed after opening";
     expect(state.detail?.artwork.title).toBe("Listed");
+  });
+});
+
+// T39: search and category events, dispatched by render-filters.ts.
+describe("filter reducer: search and category", () => {
+  const drawing: Artwork = { ...artwork(3, "Study of Hands"), artist: "Mary Cassatt", type: "Drawing" };
+  const live = reduce(initialState, { type: "live-loaded", artworks: [...liveArtworks, drawing] });
+
+  test("search-changed sets the search text and changes nothing else", () => {
+    const state = reduce(live, { type: "search-changed", search: "cassatt" });
+    expect(state).toEqual({ ...live, search: "cassatt" });
+  });
+
+  test("category-selected sets the category and changes nothing else", () => {
+    const state = reduce(live, { type: "category-selected", category: "Drawing" });
+    expect(state).toEqual({ ...live, category: "Drawing" });
+  });
+
+  test("RF-38: the gallery view follows the dispatched search and category", () => {
+    const searched = reduce(live, { type: "search-changed", search: "live" });
+    expect(galleryView(searched).cards.map((c) => c.id)).toEqual([1, 2]);
+
+    const both = reduce(searched, { type: "category-selected", category: "Drawing" });
+    expect(galleryView(both)).toMatchObject({ cards: [], empty: "No works found" });
+
+    const drawings = reduce(both, { type: "search-changed", search: "" });
+    expect(galleryView(drawings).cards.map((c) => c.id)).toEqual([3]);
+  });
+
+  test("RF-38: the filters also apply to fallback artworks", () => {
+    const fallback = reduce(initialState, { type: "fallback-loaded", artworks: fallbackArtworks, failure: offline });
+    const state = reduce(fallback, { type: "search-changed", search: "plums" });
+    expect(galleryView(state).cards.map((c) => c.id)).toEqual([146148]);
   });
 });

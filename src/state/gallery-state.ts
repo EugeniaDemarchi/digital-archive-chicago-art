@@ -24,6 +24,7 @@ export type AppState = {
  * fallback is loaded again (RF-62) ⇒ "fallback-loaded" (RF-63) or "fallback-unavailable" (RF-64).
  * Detail: "detail-opened", then "detail-loaded" or "detail-failed" carrying the `detailRequest` read
  * after opening; "detail-closed" at any time.
+ * Filters: "search-changed" and "category-selected", dispatched by render-filters.ts (RF-38).
  */
 export type AppEvent =
   | { type: "live-loaded"; artworks: Artwork[] }
@@ -34,7 +35,9 @@ export type AppEvent =
   | { type: "detail-opened"; artwork: Artwork }
   | { type: "detail-loaded"; request: number; detail: ArtworkDetail }
   | { type: "detail-failed"; request: number; failure: DetailFailure }
-  | { type: "detail-closed" };
+  | { type: "detail-closed" }
+  | { type: "search-changed"; search: string }
+  | { type: "category-selected"; category: string };
 
 /** "Loading…" until a list or the "fallback unavailable" message is shown (RF-30). */
 export const initialState: AppState = {
@@ -89,6 +92,10 @@ export function reduce(state: AppState, event: AppEvent): AppState {
       return { ...state, detail: { ...state.detail, phase: { failed: event.failure } } };
     case "detail-closed":
       return { ...state, detail: null };
+    case "search-changed": // RF-38: galleryView filters by it
+      return { ...state, search: event.search };
+    case "category-selected": // RF-38
+      return { ...state, category: event.category };
     default: {
       const unhandled: never = event;
       return unhandled;

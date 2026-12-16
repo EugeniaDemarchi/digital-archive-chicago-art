@@ -265,7 +265,7 @@ Rules for every task:
     `textContent` and attributes only, images through `image-loader.ts`.
   Done when: `npm test` and `npm run build` pass.
 
-- [ ] **T39 — Status and filter renderers**
+- [x] **T39 — Status and filter renderers**
   Covers: RF-38, RF-43, RF-44, RF-48, RF-49 (applied to the DOM)
   - `src/ui/render-status.ts` (message, Retry visible / disabled / label), `src/ui/render-filters.ts`
     (category buttons, search input dispatching to the store).
@@ -282,6 +282,7 @@ Rules for every task:
   - `src/main.ts` builds real deps (`window.fetch`, `() => navigator.onLine`, `TIMEOUT_MS`), creates the store
     and controller, subscribes the renderers, wires Retry and the modal. All AIC code and `NetworkError` removed.
   - Call `renderGallery` only when the gallery view changes, not when the detail opens or closes, so images don't reload.
+  - Call `renderFilters` only when the categories or the selected category change, because rebuilding the buttons drops keyboard focus.
   Done when: `npm run build` passes and `npx serve public` shows live CMA artworks; DevTools "Offline" +
   reload shows the fallback with the offline message and Retry.
 
