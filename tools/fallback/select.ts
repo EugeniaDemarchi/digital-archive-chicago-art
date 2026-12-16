@@ -1,10 +1,15 @@
-// Fallback selection (plan §6.3 Step A, items 1–3). Author-time tool: `npm run fallback:select`.
-// The selection logic is pure and tested (tests/select.test.ts); fetching and printing run only when
-// this file is executed directly, never when a test imports it.
+// Fallback selection and download (plan §6.3 Step A). Author-time tool: `npm run fallback:select`.
+// The selection logic is pure and tested (tests/select.test.ts), as are the snapshot steps
+// (snapshot.ts, tests/snapshot.test.ts); fetching, file access and printing run only when this file
+// is executed directly, never when a test imports it.
 // "Real type" and "detail fields" reuse normalize.ts, so they mean exactly what the site displays.
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { CMA_HOST } from "../../src/config.ts";
 import { normalizeArtwork, normalizeDetail } from "../../src/transform/normalize.ts";
 import type { RawArtwork } from "../../src/types.ts";
+import { buildSnapshot, downloadImages, limitReport, type DownloadDeps } from "./snapshot.ts";
 
 /** The fallback query (plan §6.3, §3.4). */
 export const FALLBACK_QUERY = "female_artists=1&cc0=1&has_image=1&limit=1000";
@@ -158,7 +163,26 @@ export function selectFallback(records: unknown[]): SelectResult {
   return { ok: true, value: picked.map((c) => c.record) };
 }
 
-/** Fetches the fallback query and prints the selection: id, type, and whether the image already fits. */
+/** Output locations, resolved from this file so the script works from any directory. */
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const IMAGES_DIR = resolve(REPO_ROOT, "public/fallback/images");
+const JSON_FILE = resolve(REPO_ROOT, "public/fallback/artworks.json");
+
+const fileDeps: DownloadDeps = {
+  fetch: (url) => fetch(url),
+  exists: (path) => access(path).then(
+    () => true,
+    () => false,
+  ),
+  writeNew: (path, bytes) => writeFile(path, bytes, { flag: "wx" }), // "wx": fails if the file exists
+};
+
+/**
+ * Fetches the fallback query, prints the selection, downloads the images (never overwriting), writes
+ * `artworks.json` and prints the images that still exceed a limit (§6.3 Step A). If any download
+ * fails, the JSON is not written, so it never points at a missing image; running again retries only
+ * the missing files.
+ */
 async function main(): Promise<void> {
   const response = await fetch(FALLBACK_QUERY_URL);
   if (!response.ok) {
@@ -187,6 +211,37 @@ async function main(): Promise<void> {
   for (const record of selection) {
     const note = fitsLimits(record) ? "fits" : "needs resize";
     console.log(`  ${String(record.id).padEnd(8)} ${String(record.type).padEnd(28)} ${note}`);
+  }
+
+  await mkdir(IMAGES_DIR, { recursive: true });
+  const download = await downloadImages(selection, IMAGES_DIR, fileDeps);
+  console.log(`\nImages: ${download.downloaded.length} downloaded, ${download.kept.length} already present (kept).`);
+  if (download.failed.length > 0) {
+    for (const { id, reason } of download.failed) console.error(`  ${id}: download failed (${reason})`);
+    console.error("artworks.json was not written. Run again to retry the missing images.");
+    process.exitCode = 1;
+    return;
+  }
+
+  const generatedAt = new Date().toISOString().slice(0, 10);
+  await writeFile(JSON_FILE, `${JSON.stringify(buildSnapshot(selection, generatedAt, FALLBACK_QUERY), null, 2)}\n`);
+  console.log(`Wrote public/fallback/artworks.json (${selection.length} artworks).`);
+
+  const files = await Promise.all(
+    selection.map(async (record) => {
+      const id = record.id as number;
+      return { id, bytes: await readFile(resolve(IMAGES_DIR, `${id}.jpg`)) };
+    }),
+  );
+  const report = limitReport(files);
+  if (report.length === 0) {
+    console.log("\nEvery image is within the limits (≤ 843 px wide, ≤ 153,600 bytes).");
+    return;
+  }
+  console.log(`\n${report.length} images exceed a limit (≤ 843 px wide, ≤ 153,600 bytes); resize by hand (§6.3 Step B):`);
+  for (const entry of report) {
+    const detail = "error" in entry ? `not a readable JPEG: ${entry.error}` : `${entry.width} px wide`;
+    console.log(`  public/fallback/images/${entry.id}.jpg  ${detail}, ${entry.bytes} bytes`);
   }
 }
 

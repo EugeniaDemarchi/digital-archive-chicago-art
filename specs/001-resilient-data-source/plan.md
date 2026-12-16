@@ -199,6 +199,8 @@ own classification fields (RF-76, RF-77).
 - Images live in `public/fallback/images/<id>.jpg`, referenced by a path relative to the site (RF-78).
 - Target: 24 works, chosen preferring images that already fit the limits and spread across types
   (≥ 3 types guaranteed, RF-74). Worst-case size: 24 × 150 KB ≈ 3.6 MB in the repo.
+- Each record keeps exactly the fields shown above, with each creator reduced to `description` and
+  `role`. A field the source record lacks is left out; any other key the API sends is dropped.
 - The JSON stores no image width, height or file size. Those change when an image is resized by hand,
   so the tests read them from the files themselves.
 - `source_image_url` keeps the source of each image so it can be traced or downloaded again.
@@ -335,6 +337,8 @@ Node 26 runs the `.ts` file directly by stripping types. The script:
    than 3 types.
 4. Downloads each `images.web.url` with `fetch`, unchanged, to `public/fallback/images/<id>.jpg`.
    It **never overwrites** an existing file, so running it again cannot undo a manual resize.
+   If any download fails, it reports each failure, exits with an error and does not write the JSON,
+   so the JSON never points at a missing image. Running it again retries only the missing images.
 5. Writes `public/fallback/artworks.json` (§3.4).
 6. Prints a report of the images that still exceed a limit, with their width and size. It reads
    both from the downloaded file, using the same pure JPEG-header function the tests use

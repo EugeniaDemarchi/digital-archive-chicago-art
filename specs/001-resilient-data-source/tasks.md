@@ -229,7 +229,7 @@ Rules for every task:
     fields); pick 24 in two passes; abort if fewer than 24 qualify. Script `fallback:select` in `package.json`.
   Done when: `npm test` typechecks the tool and a dry run prints 24 selected ids across ≥ 3 types.
 
-- [ ] **T33 — Fallback download and JSON output**
+- [x] **T33 — Fallback download and JSON output**
   Covers: RF-78, RF-79/RF-80 (report)
   - Download each image unchanged to `public/fallback/images/<id>.jpg`, never overwriting; write
     `public/fallback/artworks.json` (plan §3.4); print the images that exceed a limit.
