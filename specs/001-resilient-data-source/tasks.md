@@ -271,7 +271,7 @@ Rules for every task:
     (category buttons, search input dispatching to the store).
   Done when: `npm test` and `npm run build` pass.
 
-- [ ] **T40 — Detail renderer**
+- [x] **T40 — Detail renderer**
   Covers: RF-67, RF-68, RF-69, RF-71, RF-72 (applied to the DOM), RF-91, RF-92
   - `src/ui/render-detail.ts`: modal with card data, "Loading details…", details or detail message;
     keyboard behavior of the modal unchanged.
@@ -283,6 +283,7 @@ Rules for every task:
     and controller, subscribes the renderers, wires Retry and the modal. All AIC code and `NetworkError` removed.
   - Call `renderGallery` only when the gallery view changes, not when the detail opens or closes, so images don't reload.
   - Call `renderFilters` only when the categories or the selected category change, because rebuilding the buttons drops keyboard focus.
+  - Call `renderDetail` only when the detail view changes, because each call rebuilds the modal, closing the "More info" toggle and recreating the image.
   Done when: `npm run build` passes and `npx serve public` shows live CMA artworks; DevTools "Offline" +
   reload shows the fallback with the offline message and Retry.
 

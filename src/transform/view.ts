@@ -120,6 +120,21 @@ function detailFields(detail: ArtworkDetail): DetailField[] {
   return fields;
 }
 
+/** The loaded details split for the "More info" toggle: Description behind it, the rest at once. */
+export type DetailSections = { shown: DetailField[]; more: DetailField | null };
+
+/**
+ * Keeps the old modal's "More info" toggle (decision for T40): every field but "Description" is shown
+ * at once, in the RF-91 order; "Description", the last field, sits behind the toggle. No Description
+ * means no toggle (RF-92).
+ */
+export function detailSections(fields: readonly DetailField[]): DetailSections {
+  return {
+    shown: fields.filter((field) => field.label !== "Description"),
+    more: fields.find((field) => field.label === "Description") ?? null,
+  };
+}
+
 export function detailView(state: AppState): DetailView | null {
   const { detail } = state;
   if (detail === null) return null;

@@ -4,7 +4,8 @@ import { PLACEHOLDER } from "../src/config.ts";
 import { initialState, reduce } from "../src/state/gallery-state.ts";
 import type { AppState } from "../src/state/gallery-state.ts";
 import { detailMessage, FALLBACK_UNAVAILABLE_MESSAGE, galleryMessage } from "../src/transform/messages.ts";
-import { cardView, detailView, galleryView, statusView } from "../src/transform/view.ts";
+import { cardView, detailSections, detailView, galleryView, statusView } from "../src/transform/view.ts";
+import type { DetailField } from "../src/transform/view.ts";
 import type { Artwork, ArtworkDetail, DetailFailure, Failure } from "../src/types.ts";
 
 const withImage: Artwork = {
@@ -292,5 +293,27 @@ describe("detailView", () => {
         message: detailMessage(failure),
       });
     }
+  });
+});
+
+// T40: the "More info" toggle keeps Description behind it (decision for T40); RF-91 order kept.
+describe("detailSections", () => {
+  const field = (label: string): DetailField => ({ label, value: `${label} value` });
+
+  test("Description goes behind More info; the other fields are shown at once, in RF-91 order", () => {
+    const fields = ["Artist", "Date", "Culture", "Technique", "Dimensions", "Description"].map(field);
+    expect(detailSections(fields)).toEqual({
+      shown: ["Artist", "Date", "Culture", "Technique", "Dimensions"].map(field),
+      more: field("Description"),
+    });
+  });
+
+  test("RF-92: with no Description there is nothing behind More info", () => {
+    const fields = ["Artist", "Dimensions"].map(field);
+    expect(detailSections(fields)).toEqual({ shown: fields, more: null });
+  });
+
+  test("only Description: nothing shown at once, Description behind More info", () => {
+    expect(detailSections([field("Description")])).toEqual({ shown: [], more: field("Description") });
   });
 });

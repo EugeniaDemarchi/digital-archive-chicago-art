@@ -532,9 +532,11 @@ footer {
 
 .dimensions,
 .shortDesc,
-.longDesc {
+.longDesc,
+.detail-field {
   line-height: 1.6;
 }
+.detail-field,
 .medium,
 .dimensions,
 .artist,
