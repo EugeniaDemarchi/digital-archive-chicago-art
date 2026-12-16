@@ -259,7 +259,7 @@ Rules for every task:
     and the Retry button, AA-contrast colors (spec "Out of scope": no other visual changes).
   Done when: the button exists in `index.html` and the page looks unchanged while it is hidden.
 
-- [ ] **T38 — DOM handles and gallery renderer**
+- [x] **T38 — DOM handles and gallery renderer**
   Covers: RF-26, RF-28, RF-29, RF-30 (applied to the DOM), Security NFR
   - `src/ui/dom.ts` (every handle exists in `index.html`), `src/ui/render-gallery.ts` using card view models,
     `textContent` and attributes only, images through `image-loader.ts`.
@@ -281,6 +281,7 @@ Rules for every task:
   Covers: RF-5, RF-46 (button wiring), plan §6.4
   - `src/main.ts` builds real deps (`window.fetch`, `() => navigator.onLine`, `TIMEOUT_MS`), creates the store
     and controller, subscribes the renderers, wires Retry and the modal. All AIC code and `NetworkError` removed.
+  - Call `renderGallery` only when the gallery view changes, not when the detail opens or closes, so images don't reload.
   Done when: `npm run build` passes and `npx serve public` shows live CMA artworks; DevTools "Offline" +
   reload shows the fallback with the offline message and Retry.
 

@@ -353,6 +353,16 @@ input:focus::placeholder {
   display: grid;
   gap: var(--space-xl);
 }
+/* "Loading…" / "No works found" inside the gallery (RF-30, RF-90): same look as #status, full row. */
+.gallery-message {
+  grid-column: 1 / -1;
+  margin: 1rem auto;
+  padding: var(--space-md);
+  font-weight: var(--weight-medium);
+  font-size: clamp(var(--text-base), 3vw, var(--text-xl));
+  color: var(--color-text);
+  text-align: center;
+}
 .card {
   display: flex;
   flex-direction: column;
