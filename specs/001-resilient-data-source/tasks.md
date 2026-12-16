@@ -253,7 +253,7 @@ Rules for every task:
     subheading and long description name the CMA and women artists; no AIC text remains.
   Done when: searching `public/` for "Art Institute of Chicago" and "artic" returns nothing.
 
-- [ ] **T37 — Retry button markup and status styles**
+- [x] **T37 — Retry button markup and status styles**
   Covers: RF-43 (markup), accessibility NFR
   - Static `<button id="retry-btn" type="button" hidden>` next to `#status` (D14); CSS only for the message
     and the Retry button, AA-contrast colors (spec "Out of scope": no other visual changes).
