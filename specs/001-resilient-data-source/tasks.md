@@ -345,7 +345,7 @@ Rules for every task:
 
 ## Phase 8 — Documentation and final validation
 
-- [ ] **T50 — Update README.md**
+- [x] **T50 — Update README.md**
   Covers: completion criterion "README.md is corrected"
   - Name the Cleveland Museum of Art and the selection of works by women artists; remove or rewrite the
     IIIF 403 "Known issues" section. No full rewrite (spec "Out of scope").

@@ -1,7 +1,7 @@
 {
-  "name": "Digital archive from the Chicago Art Institute",
+  "name": "digital-archive",
   "version": "1.0.0",
-  "description": "Online catalogue",
+  "description": "Online catalogue of works by women artists from the Cleveland Museum of Art open access collection",
   "main": "index.js",
   "type": "module",
   "engines": {
