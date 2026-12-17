@@ -230,7 +230,8 @@ input:focus::placeholder {
   color: var(--color-text); /* #333 on #fff ≈ 12.6:1 (WCAG AA); was #999 ≈ 2.8:1 */
   text-align: center;
   padding: var(--space-md);
-  font-size: clamp(var(--text-base), 3vw, var(--text-xl));
+  /* A notice, not a heading: tops out at --text-lg (1.25rem), not --text-xl. Still 1rem on mobile. */
+  font-size: clamp(var(--text-base), 1.5vw, var(--text-lg));
 }
 
 /* Retry (RF-43, D14). White on #323329 ≈ 12.8:1, on #44472e ≈ 9.6:1 (WCAG AA). */
@@ -288,7 +289,7 @@ input:focus::placeholder {
   justify-content: center;
   gap: var(--space-sm);
   width: 100%;
-  max-width: 28rem;
+  max-width: 40rem; /* was 28rem: the failure message wrapped to ~4 lines on desktop */
   margin: 0 auto;
 }
 

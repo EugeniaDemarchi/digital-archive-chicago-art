@@ -258,6 +258,10 @@ Rules for every task:
   - Static `<button id="retry-btn" type="button" hidden>` next to `#status` (D14); CSS only for the message
     and the Retry button, AA-contrast colors (spec "Out of scope": no other visual changes).
   Done when: the button exists in `index.html` and the page looks unchanged while it is hidden.
+  - Follow-up fix (2026-12-17): on desktop the failure message wrapped to ~4 lines in a narrow column.
+    `.status-wrapper` `max-width` 28rem → 40rem; `#status` font size `clamp(--text-base, 3vw, --text-xl)` →
+    `clamp(--text-base, 1.5vw, --text-lg)`, so it reads as a notice, not a heading. Color (AA), mobile size
+    (1rem) and the Retry button are unchanged.
 
 - [x] **T38 — DOM handles and gallery renderer**
   Covers: RF-26, RF-28, RF-29, RF-30 (applied to the DOM), Security NFR
