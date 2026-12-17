@@ -367,7 +367,7 @@ Rules for every task:
     constitution does not allow require updating the active spec first.
   Done when: every point of plan §8 "AGENTS.md" is reflected and no reference to `script.ts`/`script.js` remains.
 
-- [ ] **T52 — Final validation, RF by RF**
+- [x] **T52 — Final validation, RF by RF**
   Covers: all of spec 001
   - Build a traceability table RF-1 … RF-92 + NFRs → test name(s) or `[MANUAL]` task, by grepping test names.
   - Run `npm test` and `npm run build`.
