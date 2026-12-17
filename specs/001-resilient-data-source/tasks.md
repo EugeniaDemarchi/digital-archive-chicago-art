@@ -321,10 +321,12 @@ Rules for every task:
   Covers: RF-58, RF-59, RF-60
   Done when: with the API and `fallback/artworks.json` blocked, the message and Retry appear, and Retry keeps the message while in progress.
 
-- [ ] **T47 — [MANUAL] Demo of a successful Retry**
+- [x] **T47 — [MANUAL] Demo of a successful Retry**
   Covers: RF-50, RF-51, RF-52, RF-53
   Done when: offline ⇒ type a search and pick a category ⇒ go online ⇒ Retry shows live artworks with the
   same search text and category, and no message.
+  Method: fallback produced with DevTools request blocking (failure type "source unreachable") instead of
+  DevTools Offline, which prevents the page from loading under Live Server; same Retry flow.
 
 - [x] **T48 — [MANUAL] Demo of a live artwork detail**
   Covers: RF-67, RF-68, RF-69
