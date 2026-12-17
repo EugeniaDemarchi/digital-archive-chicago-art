@@ -328,6 +328,10 @@ Rules for every task:
 - [ ] **T48 — [MANUAL] Demo of a live artwork detail**
   Covers: RF-67, RF-68, RF-69
   Done when: with slow-network throttling, the detail opens with card data, shows "Loading details…", then the full details.
+  - Note (2026-12-17): the museum's detail endpoint omits the `access-control-allow-origin` header for some
+    records (seen on 146148, 101646, 160300, 135517, 113310; intermittent per record), so the browser
+    rejects the response from any origin. The app then keeps the card data and shows the "could not be
+    reached" detail message, as specified (RF-16, RF-71, RF-72). Use an artwork outside this list for the demo.
 
 - [ ] **T49 — [MANUAL] Netlify deploy preview**
   Covers: — (plan §7, D16)
@@ -339,7 +343,11 @@ Rules for every task:
   Covers: completion criterion "README.md is corrected"
   - Name the Cleveland Museum of Art and the selection of works by women artists; remove or rewrite the
     IIIF 403 "Known issues" section. No full rewrite (spec "Out of scope").
-  Done when: README contains no AIC data-source or IIIF 403 text and names the CMA and women artists.
+  - The new "Known issues" section explains the CORS finding noted under T48: the museum omits the CORS
+    header on some detail records; the app then shows the card data and the "could not be reached"
+    message; a proxy would be the only fix and is out of scope.
+  Done when: README contains no AIC data-source or IIIF 403 text, names the CMA and women artists, and
+  "Known issues" explains the detail CORS issue.
 
 - [ ] **T51 — Update AGENTS.md**
   Covers: completion criterion "AGENTS.md is updated", decisions Q1 and Q4 (plan §8)
