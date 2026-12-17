@@ -431,15 +431,18 @@ call the real API.
 - RF-82–RF-89: read the tab title, meta and Open Graph tags, heading, subheading and long description
   in `public/index.html` and in the browser. Confirm no "Art Institute of Chicago" text remains
   (also covered by the static scan above).
-- WCAG AA contrast of the messages and Retry button (DevTools contrast checker). Keyboard: Tab to
+- WCAG AA contrast of the messages and Retry button (by DevTools contrast checker or computed ratios). Keyboard: Tab to
   Retry, activate with Enter and Space.
 - Browser demo of the 9 gallery failure types. A dev-only way to force each type is needed: DevTools
-  "Offline" for offline; DevTools request blocking for unreachable; DevTools local overrides
-  returning 403, 429, 503, 404, an invalid body and `{"data":[]}`; a throttled custom profile for the
-  timeout. No test hooks ship in the production code.
+  "Offline" after the fallback has loaded, then Retry, for offline; DevTools request blocking for
+  unreachable; a custom network profile with 10 000 ms latency for the timeout; DevTools Local Overrides
+  of the API response returning an invalid body (malformed data) and `{"data":[]}` (no artworks); for
+  403, 429, 503 and 404, a Local Override of `js/config.js` pointing `GALLERY_URL` to
+  `httpbin.org/status/<code>`, because Chrome's Local Overrides cannot change a response's status code.
+  No test hooks ship in the production code.
 - "Fallback unavailable": block `fallback/artworks.json` plus the API in DevTools, then Retry.
-- Successful Retry keeping search text and category: offline ⇒ type a search, pick a category ⇒
-  go online ⇒ Retry.
+- Successful Retry keeping search text and category: fallback produced by request blocking ⇒ type a
+  search, pick a category ⇒ unblock ⇒ Retry.
 - Live detail shows "Loading details…", then the full details (slow network throttling).
 - `npm run build` with no errors. A Netlify deploy preview loads with no 404s.
 
@@ -483,5 +486,12 @@ Also changed on 2026-12-09:
 - §6.3 Step B. The proxy and canvas tool are dropped. Images are downloaded unchanged, and the few
   that exceed the limits are resized by hand once.
 - Node 26 is used locally, on Netlify and in `engines`.
+
+Also changed on 2026-12-17:
+- §7 Manual. Aligned with the methods actually used in the manual checks (T44, T45, T47): contrast by
+  DevTools contrast checker or computed ratios; the nine failure types forced as listed there, with
+  403/429/503/404 via a `js/config.js` override to `httpbin.org/status/<code>` because Chrome's Local
+  Overrides cannot change a status code; successful Retry demoed from a fallback produced by request
+  blocking instead of DevTools Offline.
 
 No open questions remain.

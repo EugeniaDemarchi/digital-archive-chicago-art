@@ -311,11 +311,14 @@ Rules for every task:
   ratios; Retry is reached with Tab and activated with both Enter and Space.
   Verified: contrast by computed ratios (message 12.6:1, Retry 12.8:1, see T37); keyboard checked by hand (Tab, Enter, Space).
 
-- [ ] **T45 — [MANUAL] Demo of the nine gallery failure types**
+- [x] **T45 — [MANUAL] Demo of the nine gallery failure types**
   Covers: RF-31, RF-32, RF-43, RF-44 (completion criterion)
-  Done when: each type was forced as in plan §7 (Offline, request blocking, local overrides 403 / 429 / 503 /
-  404 / invalid body / `{"data":[]}`, throttled timeout) and showed the fallback, its message and the
-  expected presence or absence of Retry.
+  Done when: each type was forced as in plan §7 and showed the fallback, its message and the expected
+  presence or absence of Retry.
+  Method: offline via DevTools Offline after loading the fallback; unreachable via request blocking; timeout
+  via a custom 10 000 ms latency profile; malformed data and no artworks via Local Overrides of the API
+  response; 403/429/503/404 via a Local Override of js/config.js pointing GALLERY_URL to
+  httpbin.org/status/<code>, because Chrome's Local Overrides cannot change a response's status code.
 
 - [x] **T46 — [MANUAL] Demo of "fallback unavailable"**
   Covers: RF-58, RF-59, RF-60
@@ -323,8 +326,8 @@ Rules for every task:
 
 - [x] **T47 — [MANUAL] Demo of a successful Retry**
   Covers: RF-50, RF-51, RF-52, RF-53
-  Done when: offline ⇒ type a search and pick a category ⇒ go online ⇒ Retry shows live artworks with the
-  same search text and category, and no message.
+  Done when: fallback produced by request blocking ⇒ type a search and pick a category ⇒ unblock ⇒ Retry
+  shows live artworks with the same search text and category, and no message.
   Method: fallback produced with DevTools request blocking (failure type "source unreachable") instead of
   DevTools Offline, which prevents the page from loading under Live Server; same Retry flow.
 
