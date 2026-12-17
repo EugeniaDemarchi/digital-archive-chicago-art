@@ -227,10 +227,41 @@ input:focus::placeholder {
 #status {
   margin: 1rem auto;
   font-weight: var(--weight-medium);
-  color: var(--color-text-muted);
+  color: var(--color-text); /* #333 on #fff ≈ 12.6:1 (WCAG AA); was #999 ≈ 2.8:1 */
   text-align: center;
   padding: var(--space-md);
-  font-size: clamp(var(--text-base), 3vw, var(--text-xl));
+  /* A notice, not a heading: tops out at --text-lg (1.25rem), not --text-xl. Still 1rem on mobile. */
+  font-size: clamp(var(--text-base), 1.5vw, var(--text-lg));
+}
+
+/* Retry (RF-43, D14). White on #323329 ≈ 12.8:1, on #44472e ≈ 9.6:1 (WCAG AA). */
+#retry-btn {
+  color: var(--color-bg);
+  background-color: var(--color-hbg-menu);
+  border: 2px solid var(--color-border);
+  border-radius: 2rem;
+  padding: var(--space-sm) var(--space-lg);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  transition: background-color 300ms ease;
+}
+#retry-btn:hover {
+  background-color: var(--color-hbg-nav-displayed-clicked);
+}
+#retry-btn:focus-visible {
+  outline: 2px solid var(--color-border);
+  outline-offset: 3px;
+}
+/* "Retrying…" (RF-48): same AA colors, only the cursor changes. */
+#retry-btn:disabled {
+  background-color: var(--color-hbg-menu);
+  cursor: progress;
+}
+/* Author styles must not undo the `hidden` attribute. */
+#retry-btn[hidden] {
+  display: none;
 }
 .status-wrapper ion-icon {
   display: none;
@@ -258,7 +289,7 @@ input:focus::placeholder {
   justify-content: center;
   gap: var(--space-sm);
   width: 100%;
-  max-width: 28rem;
+  max-width: 40rem; /* was 28rem: the failure message wrapped to ~4 lines on desktop */
   margin: 0 auto;
 }
 
@@ -322,6 +353,16 @@ input:focus::placeholder {
 #gallery {
   display: grid;
   gap: var(--space-xl);
+}
+/* "Loading…" / "No works found" inside the gallery (RF-30, RF-90): same look as #status, full row. */
+.gallery-message {
+  grid-column: 1 / -1;
+  margin: 1rem auto;
+  padding: var(--space-md);
+  font-weight: var(--weight-medium);
+  font-size: clamp(var(--text-base), 3vw, var(--text-xl));
+  color: var(--color-text);
+  text-align: center;
 }
 .card {
   display: flex;
@@ -492,9 +533,11 @@ footer {
 
 .dimensions,
 .shortDesc,
-.longDesc {
+.longDesc,
+.detail-field {
   line-height: 1.6;
 }
+.detail-field,
 .medium,
 .dimensions,
 .artist,

@@ -1,17 +1,23 @@
 {
-  "name": "Digital archive from the Chicago Art Institute",
+  "name": "digital-archive",
   "version": "1.0.0",
-  "description": "Online catalogue",
+  "description": "Online catalogue of works by women artists from the Cleveland Museum of Art open access collection",
   "main": "index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc",
-    "watch": "tsc --watch"
+    "test": "tsc -p tsconfig.json --noEmit && vitest run",
+    "build": "tsc -p tsconfig.build.json",
+    "watch": "tsc -p tsconfig.build.json --watch",
+    "fallback:select": "node tools/fallback/select.ts"
   },
   "keywords": [],
   "author": "Eugenia Demarchi",
   "license": "ISC",
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

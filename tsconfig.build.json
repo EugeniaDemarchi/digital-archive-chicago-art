@@ -1,0 +1,12 @@
+{
+  // Browser build (plan §6.1): compiles only src/ to public/js/, 1:1.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "public/js",
+    "sourceMap": true,
+    "declaration": false
+  },
+  "include": ["src"]
+}

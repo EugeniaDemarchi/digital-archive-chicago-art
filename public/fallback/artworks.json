@@ -1,0 +1,771 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-16",
+  "query": "female_artists=1&cc0=1&has_image=1&limit=1000",
+  "artworks": [
+    {
+      "id": 135420,
+      "accession_number": "1958.42",
+      "title": "Morning Glory with Black",
+      "type": "Painting",
+      "technique": "oil on canvas",
+      "creators": [
+        {
+          "description": "Georgia O'Keeffe (American, 1887–1986)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "United States"
+      ],
+      "creation_date": "1926",
+      "measurements": "Framed: 96.5 x 81.3 x 5.4 cm (38 x 32 x 2 1/8 in.); Unframed: 91 x 75.5 cm (35 13/16 x 29 3/4 in.)",
+      "description": "O'Keeffe is best known for close-up flower subjects whose magnified forms fill the entire space of each canvas. Likely inspired by similar compositions in modern photography, these images are not only celebrations of nature, but also striking essays in abstract design. Although many critics interpreted O'Keeffe's flower paintings as reflections of femininity in general and female sexuality in particular, the artist strongly opposed such readings. Throughout most of her career, she frequently attempted to persuade others to discuss her work without referring to her gender, writing on one occasion, \"I have always been very annoyed at being referred to as a 'woman artist' rather than an 'artist.'\"",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/135420.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1958.42/1958.42_web.jpg"
+    },
+    {
+      "id": 169187,
+      "accession_number": "2011.110",
+      "title": "Indian Combat",
+      "type": "Sculpture",
+      "technique": "marble",
+      "creators": [
+        {
+          "description": "Edmonia Lewis (American, c. 1844–1907)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "United States"
+      ],
+      "creation_date": "1868",
+      "measurements": "Overall: 76.2 x 48.3 x 36.5 cm (30 x 19 x 14 3/8 in.)",
+      "description": "A spiraling composition with three intertwined figures, <em>Indian Combat </em>ranks as Edmonia Lewis’s most dynamic and complex creation. Although her Native American subjects typically exist in multiple versions, this example appears to be unique. Of Indigenous (Mississauga) and African American ancestry, Edmonia Lewis studied at Oberlin College and apprenticed with a sculptor in Boston before moving to Rome in 1866. Her sculptures were readily purchased by patrons on both sides of the Atlantic.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Black American Artists"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/169187.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2011.110/2011.110_web.jpg"
+    },
+    {
+      "id": 296869,
+      "accession_number": "2018.267",
+      "title": "Peony Floor Lamp with a Bamboo Base",
+      "type": "Furniture and woodwork",
+      "technique": "Leaded glass, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "maker"
+        }
+      ],
+      "culture": [
+        "America"
+      ],
+      "creation_date": "c. 1905–10",
+      "measurements": "157.5 cm (62 in.); Shade diameter: 55.9 cm (22 in.)",
+      "description": "Tiffany and his designers brought the garden inside with their floral lamp designs. They also re-created the ever-changing qualities of natural light using the light and dark tonal effects of the glass when illuminated with electric lamps. This night and day version of the <em>Peony</em> shade could be rotated during the day to increase or decrease the amount of light it cast—intense reds for a darker glow at night, lighter pinks during the day.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/296869.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.267/2018.267_web.jpg"
+    },
+    {
+      "id": 300120,
+      "accession_number": "2018.261",
+      "title": "\"Pony\" Wisteria Lamp",
+      "type": "Lamp",
+      "technique": "leaded glass, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "maker"
+        }
+      ],
+      "culture": [
+        "America, New York"
+      ],
+      "creation_date": "c. 1902–10",
+      "measurements": "Overall: 43.2 cm (17 in.); Diameter: 26.7 cm (10 1/2 in.)",
+      "description": "The dawn of the 20th century spurred fresh approaches to design. Louis Comfort Tiffany’s great contribution to this new art movement, termed the Art Nouveau, was not only the shimmering iridescence of his Favrile glass but also the naturalistic compositions of his lamps and windows, which brought him commercial and critical success in both Europe and America. The artistic blend of sculpture and function in the <em>Wisteria </em>lamp, in which the base rises up to form the branches of the vine, became a hallmark of Tiffany's Art Nouveau production. This lamp, designed by Clara Wolcott Driscoll, Tiffany's chief lamp designer, won a grand prize for Tiffany Studios at the 1902 international exposition in Turin, Italy.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/300120.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.261/2018.261_web.jpg"
+    },
+    {
+      "id": 168765,
+      "accession_number": "2010.462",
+      "title": "Portrait of William Michael Rossetti",
+      "type": "Drawing",
+      "technique": "graphite",
+      "creators": [
+        {
+          "description": "Christina Georgina Rossetti (British, 1830–1894)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "England, 19th century"
+      ],
+      "creation_date": "c. 1853",
+      "measurements": "Sheet: 17.9 x 12.8 cm (7 1/16 x 5 1/16 in.)",
+      "description": "The youngest of four children in the artistic Rossetti family, Christina Rossetti lived on the periphery of the Pre-Raphaelite movement, occasionally modeling for her brother Dante Gabriel Rossetti, and submitting her poetry to the brotherhood’s journal, <em>The Germ</em>. Before achieving acclaim as a poet with works such as <em>Goblin Market</em> and <em>Monna Innominata</em>, she briefly considered pursuing a career as an artist. This portrait of her brother William is one of her few surviving drawings. In the spare profile, the figure’s eyes are downcast, as though reading or in private reverie, perhaps in reference to William’s work as a man of letters.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/168765.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2010.462/2010.462_web.jpg"
+    },
+    {
+      "id": 156067,
+      "accession_number": "1991.314.1",
+      "title": "Coffee Pot",
+      "type": "Silver",
+      "technique": "silver, moonstones, ebony",
+      "creators": [
+        {
+          "description": "Louis Rorimer (American, 1872–1939)",
+          "role": "designed by"
+        },
+        {
+          "description": "Rokesley Shop (American)",
+          "role": "made at"
+        }
+      ],
+      "culture": [
+        "America, Ohio, Cleveland"
+      ],
+      "creation_date": "c. 1910",
+      "measurements": "Overall: 28 x 24.4 x 12.9 cm (11 x 9 5/8 x 5 1/16 in.)",
+      "description": "This tea and coffee service was designed for production by the Rokesley Shop, a collaborative group working at Louis Rorimer’s studio. Reacting against industrial mass production, Rorimer emphasized inventive design in finely crafted objects.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "May Show",
+        "male",
+        "Jewish artists",
+        "Cleveland Institute of Art (faculty)"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/156067.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1991.314.1/1991.314.1_web.jpg"
+    },
+    {
+      "id": 172504,
+      "accession_number": "2015.15",
+      "title": "Julia Jackson",
+      "type": "Photograph",
+      "technique": "albumen print from wet collodion negative",
+      "creators": [
+        {
+          "description": "Julia Margaret Cameron (British, 1815–1879)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "England, 19th century"
+      ],
+      "creation_date": "1867",
+      "measurements": "Sheet: 26.4 x 20.8 cm (10 3/8 x 8 3/16 in.)",
+      "description": "One of the greatest portrait photographers of the Victorian period, Julia Margaret Cameron produced haunting images that transcended physical description, mirroring the inner lives of her subjects. This photograph depicts Julia Jackson, Cameron’s beloved niece, namesake, and goddaughter. At a time when most women had only two or three photographs taken of them during their lifetime, Cameron created over 50 portraits of Jackson, a renowned beauty at the time who modeled for other artists. This boldly modern close-up of 21-year-old Jackson—taken just weeks before her marriage—suggests self-reflection and doubt.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/172504.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2015.15/2015.15_web.jpg"
+    },
+    {
+      "id": 169684,
+      "accession_number": "2011.49",
+      "title": "Portrait of Jean-Baptiste Lemoyne the Younger",
+      "type": "Painting",
+      "technique": "oil on canvas",
+      "creators": [
+        {
+          "description": "Elisabeth Louise Vigée-LeBrun (French, 1755–1842)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "France"
+      ],
+      "creation_date": "1774",
+      "measurements": "Framed: 58.6 x 51.9 x 5.7 cm (23 1/16 x 20 7/16 x 2 1/4 in.); Unframed: 37.4 x 44.1 cm (14 3/4 x 17 3/8 in.)",
+      "description": "This signed portrait reinterprets a well-known pastel by Maurice-Quentin de La Tour of the important French sculptor Jean-Baptiste Lemoyne the younger (1704–1778). The sculptor, seen toward the end of his life, appears in working garb. His close-cropped grey hair, frank, observant stare, and bemused smile all demonstrate the closeness of the young painter to the elder sculptor. The work also speaks to Vigée-LeBrun’s interest in naturalistic portraiture (as opposed to her more formal, commissioned portraits), and—in the handling of the paint as well as her source image—her debt to pastel painting, her original medium.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/169684.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2011.49/2011.49_web.jpg"
+    },
+    {
+      "id": 162973,
+      "accession_number": "2003.40",
+      "title": "Gamin",
+      "type": "Sculpture",
+      "technique": "hand-painted plaster",
+      "creators": [
+        {
+          "description": "Augusta Savage (American, 1892–1962)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "United States"
+      ],
+      "creation_date": "c. 1929",
+      "measurements": "Overall: 44.5 x 24.2 x 20.4 cm (17 1/2 x 9 1/2 x 8 1/16 in.)",
+      "description": "Augusta Savage was the most acclaimed sculptor working during the Harlem Renaissance of the 1920s and ‘30s, and <em>Gamin</em> is her most famous work. It was long thought that the image was a generic figure; however, recent research reveals that it depicts her nephew. The warm characterization likely arises from the close bond shared between artist and model. Although several small versions of the sculpture were produced, this life-size, hand-painted plaster is unique, and likely the oldest surviving example of the subject.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "Black American Artists",
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/162973.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2003.40/2003.40_web.jpg"
+    },
+    {
+      "id": 93149,
+      "accession_number": "2018.281",
+      "title": "Peacock Table Lamp",
+      "type": "Lamp",
+      "technique": "Leaded glass, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "maker"
+        }
+      ],
+      "culture": [
+        "America, New York"
+      ],
+      "creation_date": "c. 1902",
+      "measurements": "Diameter: 48 cm (18 7/8 in.); Overall: 65 cm (25 9/16 in.)",
+      "description": "The peacock, with its brilliantly colored iridescent plumage, was a favorite motif of Louis Comfort Tiffany, appearing in almost every genre of his artistic production. The Peacock table lamp, created by Tiffany's chief lamp designer Clara Wolcott Driscoll, evokes the wide circular swath of a peacock's preening feathers and attracted critical acclaim to both Driscoll and Tiffany Studios. This particular version retains its original kerosene burning fluid apparatus as well as an electric bulb armature. Although incandescent lamp bulbs had become more widely available in the 1890s, most households, even those of the wealthy, were not yet wired for electricity. Tiffany originally designed his lamps with an oil-burning apparatus, consisting of a reservoir and a double wick and chimney, as well as an electric attachment. He cleverly predicted, though, that electric households would eventually become commonplace, so he soon moved to all-electric designs, greatly increasing the illumination and appeal of his lamps.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/93149.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.281/2018.281_web.jpg"
+    },
+    {
+      "id": 138357,
+      "accession_number": "1962.291.a",
+      "title": "Pregnant Woman Contemplating Suicide (recto)",
+      "type": "Drawing",
+      "technique": "black chalk or charcoal? (rubbed in places)",
+      "creators": [
+        {
+          "description": "Käthe Kollwitz (German, 1867–1945)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "Germany, 20th century"
+      ],
+      "creation_date": "c. 1926",
+      "measurements": "Sheet: 64.3 x 49.7 cm (25 5/16 x 19 9/16 in.)",
+      "description": "Working in a frank but emotional naturalistic style far different from that of her contemporaries, Käthe Kollwitz depicted a pregnant woman who stands as a universal symbol of human grief. Just a few bold strokes of crayon relay the woman’s despair. After World War I, Kollwitz’s work focused on the sorrows of those left behind: the children, widows, and mothers who underwent loss, physical neglect, and economic hardship. Her focus on grief and despair in this and other works emerged especially after her youngest son, Peter, was killed in the first months of the war.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/138357.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1962.291.a/1962.291.a_web.jpg"
+    },
+    {
+      "id": 156865,
+      "accession_number": "1992.77.1",
+      "title": "Minamoto no Nakakuni Visits Lady Kogō",
+      "type": "Painting",
+      "technique": "One of a triptych of hanging scrolls; ink and color on silk",
+      "creators": [
+        {
+          "description": "Kiyohara Yukinobu (Japanese, 1643–1682)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "Japan, Edo period (1615–1868)"
+      ],
+      "creation_date": "late 1600s",
+      "measurements": "Painting only: 95 x 41 cm (37 3/8 x 16 1/8 in.); Including mounting: 180 x 59.4 cm (70 7/8 x 23 3/8 in.)",
+      "description": "Kiyohara Yukinobu was one of Japan's earliest and most talented female painters. Kiyohara preferred Japanese style painting techniques and subjects. Her work depicts the scenery and history of her native land. In addition to the tonalities of ink, she applied a delicate range of colors. These help identify the seasons, an important theme in Japanese life and culture.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/156865.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1992.77.1/1992.77.1_web.jpg"
+    },
+    {
+      "id": 97480,
+      "accession_number": "1917.105",
+      "title": "Pippa Passes",
+      "type": "Sculpture",
+      "technique": "bronze",
+      "creators": [
+        {
+          "description": "Louise Allen (American, 1880–1953)",
+          "role": "sculptor"
+        }
+      ],
+      "culture": [
+        "United States"
+      ],
+      "creation_date": "c. 1916",
+      "measurements": "Overall: 69.2 cm (27 1/4 in.)",
+      "description": "Named after a Robert Browning play, <em>Pippa Passes </em>depicts the title character, a young girl who encourages people she encounters to act virtuously. Her pose is meant to evoke her proclamation, \"God's in His heaven—All's right with the world!\"",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/97480.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1917.105/1917.105_web.jpg"
+    },
+    {
+      "id": 89212,
+      "accession_number": "2018.275",
+      "title": "Poppy Filigree Table Lamp",
+      "type": "Lamp",
+      "technique": "Leaded glass, blown glass, brass, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "maker"
+        }
+      ],
+      "culture": [
+        "America, New York"
+      ],
+      "creation_date": "c.1902–10",
+      "measurements": "height: 58.5 x 42 cm (23 1/16 x 16 9/16 in.); Shade diameter: 42 cm (16 9/16 in.)",
+      "description": "In the 1870s a renewed emphasis on natural landscapes ushered in a generation of cottage gardeners who delighted in planting perennials in large quantities. Louis Comfort Tiffany was among those who championed the lush, sometimes wild-looking displays of varied floral species in the garden at his Long Island estate, Laurelton Hall. Tiffany encouraged his designers to take inspiration from his garden by shipping fresh cuttings almost weekly to his studios. Ohio native Clara Wolcott Driscoll and her team of female designers created floral patterns for lamps and mosaics based on the colorful blooms of spring that became among the most sought after and commercially successful of Tiffany’s production.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/89212.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.275/2018.275_web.jpg"
+    },
+    {
+      "id": 156866,
+      "accession_number": "1992.77.2",
+      "title": "Minamoto no Nakakuni Visits Lady Kogō",
+      "type": "Painting",
+      "technique": "one of a triptych of hanging scrolls; ink and color on silk",
+      "creators": [
+        {
+          "description": "Kiyohara Yukinobu (Japanese, 1643–1682)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "Japan, Edo period (1615–1868)"
+      ],
+      "creation_date": "late 1600s",
+      "measurements": "Painting only: 95 x 41 cm (37 3/8 x 16 1/8 in.); Including mounting: 180 x 59.4 cm (70 7/8 x 23 3/8 in.)",
+      "description": "Kiyohara Yukinobu was one of Japan's earliest and most talented female painters. Kiyohara preferred Japanese-style painting techniques and subjects. Her work depicts the scenery and history of her native land. In addition to the tonalities of ink, she applied a delicate range of colors that help identify the seasons, an important theme in Japanese life and culture.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/156866.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1992.77.2/1992.77.2_web.jpg"
+    },
+    {
+      "id": 296865,
+      "accession_number": "2018.265",
+      "title": "Bamboo Table Lamp",
+      "type": "Lamp",
+      "technique": "Leaded glass, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "maker"
+        }
+      ],
+      "culture": [
+        "America, New York"
+      ],
+      "creation_date": "c. 1902–10",
+      "measurements": "Overall: 59.7 cm (23 1/2 in.); Shade diameter: 40.6 cm (16 in.)",
+      "description": "Louis Comfort Tiffany was among those who championed lush, sometimes wild-looking displays of varied species in the garden at his Long Island estate, Laurelton Hall. He encouraged his designers to take inspiration from his garden by shipping fresh cuttings almost weekly to his studios. Ohio native Clara Wolcott Driscoll and her team of female designers created floral and leafy patterns for lamps and mosaics that became among the most sought after and commercially successful of Tiffany’s production.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/296865.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.265/2018.265_web.jpg"
+    },
+    {
+      "id": 156867,
+      "accession_number": "1992.77.3",
+      "title": "Minamoto no Nakakuni Visits Lady Kogō",
+      "type": "Painting",
+      "technique": "One of a triptych of hanging scrolls; ink and color on silk",
+      "creators": [
+        {
+          "description": "Kiyohara Yukinobu (Japanese, 1643–1682)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "Japan, Edo period (1615–1868)"
+      ],
+      "creation_date": "late 1600s",
+      "measurements": "Painting only: 95 x 41 cm (37 3/8 x 16 1/8 in.); Including mounting: 180 x 59.4 cm (70 7/8 x 23 3/8 in.)",
+      "description": "Kiyohara Yukinobu was one of Japan's earliest and most talented female painters. Kiyohara preferred Japanese-style painting techniques and subjects. Her work depicts the scenery and history of her native land. In addition to the tonalities of ink, she applied a delicate range of colors that help identify the seasons, an important theme in Japanese life and culture.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/156867.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1992.77.3/1992.77.3_web.jpg"
+    },
+    {
+      "id": 296868,
+      "accession_number": "2018.266",
+      "title": "Pansy Border Table Lamp",
+      "type": "Lamp",
+      "technique": "Leaded glass, blown glass, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "maker"
+        }
+      ],
+      "culture": [
+        "America, New York"
+      ],
+      "creation_date": "c. 1902–10",
+      "measurements": "Overall: 40.6 cm (16 in.); Diameter: 40.6 cm (16 in.)",
+      "description": "In the 1870s a renewed emphasis on natural landscapes ushered in a generation of cottage gardeners who delighted in planting perennials in large quantities. Louis Comfort Tiffany was among those who championed the lush, sometimes wild-looking displays of varied floral species in the garden at his Long Island estate, Laurelton Hall. He encouraged his designers to take inspiration from his garden by shipping fresh cuttings almost weekly to his studios. Ohio native Clara Wolcott Driscoll created patterns based on the colorful blooms of spring that became among the most sought after and commercially successful of Tiffany’s production.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/296868.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.266/2018.266_web.jpg"
+    },
+    {
+      "id": 300132,
+      "accession_number": "2018.269",
+      "title": "Peony Border Floor Lamp",
+      "type": "Lamp",
+      "technique": "leaded glass, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "maker"
+        }
+      ],
+      "culture": [
+        "America"
+      ],
+      "creation_date": "c. 1905–10",
+      "measurements": "200.7 cm (79 in.); Diameter: 61 cm (24 in.)",
+      "description": "In the 1870s a renewed emphasis on natural landscapes ushered in a generation of cottage gardeners who delighted in planting perennials in large quantities. Louis Comfort Tiffany was among those who championed the lush, sometimes wild-looking displays of varied floral species in the garden at his Long Island estate, Laurelton Hall. Tiffany encouraged his designers to take inspiration from his garden by shipping fresh cuttings almost weekly to his studios. Ohio native Clara Wolcott Driscoll and her team of female designers created floral patterns for lamps and mosaics based on the colorful blooms of spring that became among the most sought after and commercially successful of Tiffany’s production.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/300132.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.269/2018.269_web.jpg"
+    },
+    {
+      "id": 94634,
+      "accession_number": "1915.142",
+      "title": "The Blue Gown (Portrait of Ethel Coe)",
+      "type": "Portrait Miniature",
+      "technique": "watercolor on ivory",
+      "creators": [
+        {
+          "description": "Martha S. Baker (American, 1871–1911)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "United States"
+      ],
+      "creation_date": "1899",
+      "measurements": "Diameter: 10 cm (3 15/16 in.); Diameter of frame: 10.8 cm (4 1/4 in.)",
+      "description": "Martha S. Baker was best known for painting portrait miniatures on ivory. The sitter in this example was not only a fellow artist, but likely one of her former students. Interestingly, the miniature remained in Baker’s possession at the time of her death and was later gifted by her relatives to the museum.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/94634.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1915.142/1915.142_web.jpg"
+    },
+    {
+      "id": 93173,
+      "accession_number": "2018.289",
+      "title": "Poppy Inkwell",
+      "type": "Glass",
+      "technique": "favrile glass mosaic, bronze",
+      "creators": [
+        {
+          "description": "Clara Wolcott Driscoll (American, 1861–1944)",
+          "role": "designer"
+        },
+        {
+          "description": "Tiffany Glass & Decorating Company (America, New York, 1892–1902)",
+          "role": "maker"
+        },
+        {
+          "description": "Tiffany Studios (United States, New York, 1902–32)",
+          "role": "retailer"
+        }
+      ],
+      "culture": [
+        "America, New York"
+      ],
+      "creation_date": "c. 1898–1906",
+      "measurements": "Overall: 8 x 10.5 cm (3 1/8 x 4 1/8 in.)",
+      "description": "By 1900 Louis Comfort Tiffany had expanded his empire by increasing the firm’s production of “fancy goods,” including inkstands, candlesticks, clocks, small boxes, desk sets, tea screens, and other functional objects. Along with the array of artistic glass designs from his factory in Corona, Queens, works in ceramic, bronze, other metals, and even jewelry abounded. These smaller, more affordable luxury items were designed with as much thought to artistry as the great stained glass windows and lamps through which the firm enjoyed unrivaled success.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "Cleveland Institute of Art (alumni)",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/93173.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/2018.289/2018.289_web.jpg"
+    },
+    {
+      "id": 111590,
+      "accession_number": "1930.157",
+      "title": "Landscape",
+      "type": "Print",
+      "technique": "drypoint",
+      "creators": [
+        {
+          "description": "Jolán Gross-Bettelheim (American, 1900–1972)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "America"
+      ],
+      "creation_date": "1929",
+      "measurements": "Plate: 14 x 12.6 cm (5 1/2 x 4 15/16 in.)",
+      "description": "Gross-Bettelheim is best known for her prints of urban buildings and social commentary, but this early work features a more intimate setting. After attending art school in Europe, the artist moved to the United States to study at the Cleveland School of Art in 1927. While still a student, she submitted prints including this one to the Cleveland Museum of Art’s annual May Show, an annual showcase of contemporary regional art. Her accepted works included self-portraits, studies of interiors, and natural landscapes, likely inspired by teachers like Henry Keller.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "May Show",
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/111590.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1930.157/1930.157_web.jpg"
+    },
+    {
+      "id": 136398,
+      "accession_number": "1960.267",
+      "title": "Fan",
+      "type": "Miscellaneous",
+      "technique": "Leaf:  gouache on paper; sticks and guards: mother-of-pearl; pivot: gold",
+      "creators": [
+        {
+          "description": "Marie Gallois (French)",
+          "role": "artist"
+        },
+        {
+          "description": "Tiffany & Co. (America, New York, est. 1837)",
+          "role": "retailer"
+        }
+      ],
+      "culture": [
+        "France, late 19th century"
+      ],
+      "creation_date": "c. 1850–1870",
+      "measurements": "Overall: 24.2 cm (9 1/2 in.); Spread: 46.1 cm (18 1/8 in.)",
+      "description": "This folding fan decorated with figures in 18th-century costume dancing, playing music, and flirting exemplifies the Rococo revival in America. In response to widespread urbanization and the spread of manufacturing, wealthy members of American society embraced styles and subjects of the past such as the fête champêtre (outdoor entertainment). This luxurious, handmade object denounces the mechanization of mass production.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female",
+        "gender unknown"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/136398.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1960.267/1960.267_web.jpg"
+    },
+    {
+      "id": 123499,
+      "accession_number": "1943.98",
+      "title": "Sampler",
+      "type": "Sampler",
+      "technique": "embroidery; silk on cotton",
+      "creators": [
+        {
+          "description": "Anna Wakker (Dutch, 1871–1917)",
+          "role": "artist"
+        }
+      ],
+      "culture": [
+        "Netherlands, late 19th century"
+      ],
+      "creation_date": "1882",
+      "measurements": "Overall: 48.6 x 41.3 cm (19 1/8 x 16 1/4 in.)",
+      "description": "Orphaned as a child, Anna was sent to Burgerweeshuis (Citizen's Orphange) where she created this sampler. She embroidered not only her own name, Anna Wakker, but also the names of her parents, Everhard Marinus Wakker and Catharina Ronde.",
+      "share_license_status": "CC0",
+      "artists_tags": [
+        "female"
+      ],
+      "images": {
+        "web": {
+          "url": "fallback/images/123499.jpg"
+        }
+      },
+      "source_image_url": "https://openaccess-cdn.clevelandart.org/1943.98/1943.98_web.jpg"
+    }
+  ]
+}
