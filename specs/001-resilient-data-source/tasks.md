@@ -287,7 +287,7 @@ Rules for every task:
   Done when: `npm run build` passes and `npx serve public` shows live CMA artworks; DevTools "Offline" +
   reload shows the fallback with the offline message and Retry.
 
-- [ ] **T42 — Static scans**
+- [x] **T42 — Static scans**
   Covers: RF-5, RF-89 (partial), Security NFR
   - `tests/config.test.ts`: no `artic.edu` in `src/` or `public/`.
   - `tests/security.test.ts`: no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `DOMParser`,

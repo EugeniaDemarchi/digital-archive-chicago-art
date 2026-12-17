@@ -9,6 +9,7 @@ import {
   TIMEOUT_MS,
   detailUrl,
 } from "../src/config.ts";
+import { listRepoFiles, readRepoFile } from "./helpers/files.ts";
 
 const gallery = new URL(GALLERY_URL);
 
@@ -44,6 +45,17 @@ describe("config", () => {
     for (const url of [GALLERY_URL, detailUrl(1)]) {
       expect(url).not.toContain("artic.edu");
     }
+  });
+
+  // T42 static scan: every file under src/ and public/ (site, fallback data, generated js/ if built).
+  test("RF-5, RF-89: no file in src/ or public/ mentions artic.edu", async () => {
+    const files = [...(await listRepoFiles("src")), ...(await listRepoFiles("public"))];
+    expect(files.length).toBeGreaterThan(0);
+    const offenders: string[] = [];
+    for (const file of files) {
+      if ((await readRepoFile(file)).includes("artic.edu")) offenders.push(file);
+    }
+    expect(offenders).toEqual([]);
   });
 
   test("RF-15: a request attempt is abandoned after 8 seconds", () => {
