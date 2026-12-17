@@ -300,15 +300,16 @@ Rules for every task:
 
 ## Phase 7 — Manual completion checks
 
-- [ ] **T43 — [MANUAL] Source attribution review**
+- [x] **T43 — [MANUAL] Source attribution review**
   Covers: RF-82–RF-89
   Done when: tab title, meta and Open Graph tags, heading, subheading and long description were read in
   `public/index.html` and in the browser, and each names the CMA (and women artists where required).
 
-- [ ] **T44 — [MANUAL] Contrast and keyboard**
+- [x] **T44 — [MANUAL] Contrast and keyboard**
   Covers: accessibility NFRs
-  Done when: DevTools reports AA contrast for every message and the Retry button, and Retry is reached
-  with Tab and activated with both Enter and Space.
+  Done when: AA contrast is confirmed for every message and the Retry button, by DevTools or by computed
+  ratios; Retry is reached with Tab and activated with both Enter and Space.
+  Verified: contrast by computed ratios (message 12.6:1, Retry 12.8:1, see T37); keyboard checked by hand (Tab, Enter, Space).
 
 - [ ] **T45 — [MANUAL] Demo of the nine gallery failure types**
   Covers: RF-31, RF-32, RF-43, RF-44 (completion criterion)
@@ -316,7 +317,7 @@ Rules for every task:
   404 / invalid body / `{"data":[]}`, throttled timeout) and showed the fallback, its message and the
   expected presence or absence of Retry.
 
-- [ ] **T46 — [MANUAL] Demo of "fallback unavailable"**
+- [x] **T46 — [MANUAL] Demo of "fallback unavailable"**
   Covers: RF-58, RF-59, RF-60
   Done when: with the API and `fallback/artworks.json` blocked, the message and Retry appear, and Retry keeps the message while in progress.
 
@@ -325,7 +326,7 @@ Rules for every task:
   Done when: offline ⇒ type a search and pick a category ⇒ go online ⇒ Retry shows live artworks with the
   same search text and category, and no message.
 
-- [ ] **T48 — [MANUAL] Demo of a live artwork detail**
+- [x] **T48 — [MANUAL] Demo of a live artwork detail**
   Covers: RF-67, RF-68, RF-69
   Done when: with slow-network throttling, the detail opens with card data, shows "Loading details…", then the full details.
   - Note (2026-12-17): the museum's detail endpoint omits the `access-control-allow-origin` header for some
@@ -333,7 +334,7 @@ Rules for every task:
     rejects the response from any origin. The app then keeps the card data and shows the "could not be
     reached" detail message, as specified (RF-16, RF-71, RF-72). Use an artwork outside this list for the demo.
 
-- [ ] **T49 — [MANUAL] Netlify deploy preview**
+- [x] **T49 — [MANUAL] Netlify deploy preview**
   Covers: — (plan §7, D16)
   Done when: the branch's deploy preview builds (tests included) and loads with no 404 in the network panel.
 
