@@ -346,8 +346,13 @@ Rules for every task:
   - The new "Known issues" section explains the CORS finding noted under T48: the museum omits the CORS
     header on some detail records; the app then shows the card data and the "could not be reached"
     message; a proxy would be the only fix and is out of scope.
+  - `package.json`: `"name"` becomes a valid npm name such as `"digital-archive"`, and `"description"` names the
+    Cleveland Museum of Art and women artists. The old values ("Digital archive from the Chicago Art Institute",
+    "Online catalogue") showed up in the Netlify build log; `package.json` is outside the `src/` and `public/`
+    scope of the T42 scan.
   Done when: README contains no AIC data-source or IIIF 403 text, names the CMA and women artists, and
-  "Known issues" explains the detail CORS issue.
+  "Known issues" explains the detail CORS issue; `package.json` has a valid npm `"name"` and a `"description"`
+  that names the CMA and women artists.
 
 - [ ] **T51 — Update AGENTS.md**
   Covers: completion criterion "AGENTS.md is updated", decisions Q1 and Q4 (plan §8)
