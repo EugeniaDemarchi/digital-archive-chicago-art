@@ -46,7 +46,9 @@ src/
     normalize.ts             raw CMA record → Artwork / ArtworkDetail, defaults, plain text
     collection.ts            list validation, id filter, dedupe, categories, search/category filter
     messages.ts              failure → gallery/detail message, Retry visibility
-    view.ts                  state → view models (card, status bar, retry button, detail)
+    view.ts                  state → view models (card, status bar, retry button, detail);
+                             filtersView (category buttons, null while no list is shown) and
+                             sameView (structural equality, so main.ts re-renders a part only when its view changes)
 
   state/                     pure state machine
     gallery-state.ts         reducer: events → state (loading / live / fallback / unavailable)
@@ -374,8 +376,9 @@ Discarded alternatives:
 
 ### 6.4 Detecting "offline" and the 8-second timeout in the browser
 
-`request.ts` receives `{ fetch, isOnline, timeoutMs }`. `main.ts` passes `window.fetch`,
-`() => navigator.onLine` and `8000`. Tests pass fakes.
+`request.ts` receives `{ fetch, isOnline, timeoutMs }`. `main.ts` passes `window.fetch.bind(window)`,
+`() => navigator.onLine` and `8000`. Tests pass fakes. `fetch` is bound because browsers throw
+"Illegal invocation" when it is called unbound, as `deps.fetch(...)` would call it.
 
 - **Offline (RF-7, RF-8):** checked **before each attempt**, including the automatic retry and every
   Retry click. If `isOnline()` is `false`, the attempt returns `offline` and `fetch` is never called.

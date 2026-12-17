@@ -3,7 +3,7 @@
 import { PLACEHOLDER } from "../config.ts";
 import type { AppState } from "../state/gallery-state.ts";
 import type { Artwork, ArtworkDetail } from "../types.ts";
-import { filterArtworks } from "./collection.ts";
+import { filterArtworks, getCategories } from "./collection.ts";
 import { detailMessage, FALLBACK_UNAVAILABLE_MESSAGE, galleryMessage, showsRetry } from "./messages.ts";
 
 export type CardView = {
@@ -133,6 +133,34 @@ export function detailSections(fields: readonly DetailField[]): DetailSections {
     shown: fields.filter((field) => field.label !== "Description"),
     more: fields.find((field) => field.label === "Description") ?? null,
   };
+}
+
+/** The category buttons: the categories of the shown list and the selected one (RF-38). */
+export type FiltersView = { categories: string[]; selected: string };
+
+/** `null` while no list is shown (loading, unavailable): no buttons, as before the change. */
+export function filtersView(state: AppState): FiltersView | null {
+  const { gallery } = state;
+  if (gallery.status !== "live" && gallery.status !== "fallback") return null;
+  return { categories: getCategories(gallery.artworks), selected: state.category };
+}
+
+/**
+ * Structural equality of two view models (plain data only). main.ts re-renders a part of the page only
+ * when its view changes (T41), so images do not reload, buttons keep focus and the modal keeps its toggle.
+ */
+export function sameView(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const aKeys = Object.keys(a);
+  const bKeys = Object.keys(b);
+  if (aKeys.length !== bKeys.length) return false;
+  return aKeys.every(
+    (key) =>
+      Object.hasOwn(b, key) &&
+      sameView((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
+  );
 }
 
 export function detailView(state: AppState): DetailView | null {

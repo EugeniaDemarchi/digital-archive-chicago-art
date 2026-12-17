@@ -277,7 +277,7 @@ Rules for every task:
     keyboard behavior of the modal unchanged.
   Done when: `npm test` and `npm run build` pass.
 
-- [ ] **T41 — Wire `main.ts` and remove the old data code**
+- [x] **T41 — Wire `main.ts` and remove the old data code**
   Covers: RF-5, RF-46 (button wiring), plan §6.4
   - `src/main.ts` builds real deps (`window.fetch`, `() => navigator.onLine`, `TIMEOUT_MS`), creates the store
     and controller, subscribes the renderers, wires Retry and the modal. All AIC code and `NetworkError` removed.

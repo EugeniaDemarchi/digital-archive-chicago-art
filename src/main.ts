@@ -1,383 +1,71 @@
-import { PLACEHOLDER } from "./config.ts";
-import { loadImageWithRetry } from "./ui/image-loader.ts";
-import { closeMobileMenu } from "./ui/menu.ts";
+// Entry point (plan §2): builds the real dependencies, creates the store and the controller, and wires
+// store → renderers and the page's controls → controller. Each part of the page is re-rendered only when
+// its view changes (T41).
+import { createController } from "./app/controller.ts";
+import { TIMEOUT_MS } from "./config.ts";
+import { detail, gallery } from "./data/cma.ts";
+import { loadFallback } from "./data/fallback.ts";
+import type { RequestDeps } from "./data/request.ts";
+import { createStore } from "./state/store.ts";
+import { detailView, filtersView, galleryView, sameView, statusView } from "./transform/view.ts";
+import type { DetailView, FiltersView, GalleryView } from "./transform/view.ts";
+import { closeModalButton, modalOverlay, retryButton } from "./ui/dom.ts";
+import { renderDetail } from "./ui/render-detail.ts";
+import { renderFilters, wireSearch } from "./ui/render-filters.ts";
+import { renderGallery } from "./ui/render-gallery.ts";
+import { renderStatus } from "./ui/render-status.ts";
 
-const input = document.getElementById("search") as HTMLInputElement;
-const filters = document.getElementById("filters") as HTMLDivElement;
-const state = document.getElementById("status") as HTMLParagraphElement;
-const gallery = document.getElementById("gallery") as HTMLDivElement;
-const modalCard = document.getElementById("modal-card") as HTMLDivElement;
-const modalOverlay = document.getElementById("modal-overlay") as HTMLDivElement;
-const closeModalBtn = document.querySelector(
-  ".close-modal-btn",
-) as HTMLButtonElement;
-const moreInfoBtn = document.getElementById(
-  "more-info-btn",
-) as HTMLButtonElement;
-
-type ArtWork = {
-  id: number;
-  title: string | null;
-  image_id: string | null;
-  artist_title: string | null;
-  artwork_type_title: string | null;
+// Plan §6.4. `fetch` is bound to `window`: called unbound as `deps.fetch(...)`, browsers throw "Illegal invocation".
+const requestDeps: RequestDeps = {
+  fetch: window.fetch.bind(window),
+  isOnline: () => navigator.onLine,
+  timeoutMs: TIMEOUT_MS,
 };
 
-type ArtWorkDetail = {
-  id: number;
-  title: string | null;
-  image_id: string | null;
-  thumbnail: { alt_text: string | null } | null;
-  artwork_type_title: string | null;
-  artist_display: string | null;
-  description: string | null;
-  short_description: string | null;
-  dimensions: string | null;
-  medium_display: string | null;
-  style_title: string | null;
-};
+const store = createStore();
+const controller = createController(store, {
+  gallery: () => gallery(requestDeps),
+  loadFallback: () => loadFallback(requestDeps),
+  detail: (id) => detail(id, requestDeps),
+});
+const dispatch = store.dispatch;
 
-type ApiResponse = {
-  data: ArtWork[];
-};
+/** D22: a card click carries the artwork id; the artwork comes from the list the gallery shows. */
+function openCard(id: number): void {
+  const state = store.getState().gallery;
+  if (state.status !== "live" && state.status !== "fallback") return;
+  const artwork = state.artworks.find((candidate) => candidate.id === id);
+  if (artwork !== undefined) void controller.openDetail(artwork);
+}
 
-type ApiDetailResponse = {
-  data: ArtWorkDetail;
-};
+// The initial state: "Loading…" (RF-30), no message, no buttons, the modal closed as index.html has it.
+let shownGallery: GalleryView = galleryView(store.getState());
+let shownFilters: FiltersView | null = filtersView(store.getState());
+let shownDetail: DetailView | null = detailView(store.getState());
+renderGallery(shownGallery, openCard);
+renderStatus(statusView(store.getState()));
 
-//state
-let allArtWorks: ArtWork[] = [];
-let currentCategory: string = "";
+store.subscribe((state) => {
+  const nextGallery = galleryView(state);
+  if (!sameView(shownGallery, nextGallery)) renderGallery(nextGallery, openCard); // else images would reload
+  shownGallery = nextGallery;
 
-//config
-const API_URL =
-  "https://api.artic.edu/api/v1/artworks?fields=id,title,image_id,artist_title,artwork_type_title&limit=40";
-
-const API_URL_DETAIL = (id: number) =>
-  `https://api.artic.edu/api/v1/artworks/${id}?fields=id,title,image_id,thumbnail,artwork_type_title,artist_display,description,short_description,dimensions,medium_display,style_title`;
-
-//data layer
-class NetworkError extends Error {}
-
-async function getJSON<T>(url: string): Promise<T> {
-  let response: Response;
-
-  try {
-    response = await fetch(url);
-  } catch {
-    throw new NetworkError("Network error. Please check your connection.");
+  const nextFilters = filtersView(state);
+  if (nextFilters !== null && !sameView(shownFilters, nextFilters)) {
+    renderFilters(nextFilters.categories, nextFilters.selected, dispatch); // else buttons would lose focus
   }
-  if (!response.ok) {
-    throw new Error(`API error (${response.status})`);
-  }
+  shownFilters = nextFilters;
 
-  try {
-    return await response.json();
-  } catch {
-    throw new Error("Invalid response format.");
-  }
-}
+  const nextDetail = detailView(state);
+  if (!sameView(shownDetail, nextDetail)) renderDetail(nextDetail); // else "More info" would close
+  shownDetail = nextDetail;
 
-async function getArtWorks(): Promise<ArtWork[]> {
-  const data = await getJSON<ApiResponse>(API_URL);
-  const artworks = data.data || [];
-  const seenImages = new Set<string>();
-  return artworks.filter((art) => {
-    if (!art.image_id) return true;
-    if (seenImages.has(art.image_id)) return false;
-    seenImages.add(art.image_id);
-    return true;
-  });
-}
-
-async function getArtWorkDetail(id: number): Promise<ArtWorkDetail> {
-  const data = await getJSON<ApiDetailResponse>(API_URL_DETAIL(id));
-  return data.data;
-}
-
-//app layer
-async function main(): Promise<void> {
-  renderLoading();
-
-  try {
-    const artworks = await getArtWorks();
-    allArtWorks = artworks;
-
-    if (allArtWorks.length === 0) {
-      renderStatus("No artworks found :(", "not-found");
-      return;
-    }
-
-    //derived data
-    const categories = getCategories(allArtWorks);
-    //initialize UI
-    renderFilters(categories);
-    renderArtWorks(allArtWorks);
-    clearStatus();
-  } catch (error) {
-    if (error instanceof NetworkError) {
-      renderStatus(error.message, "connection");
-    } else if (error instanceof Error) {
-      renderStatus(error.message, "error");
-    } else {
-      renderStatus("Something went wrong :/", "error");
-    }
-  }
-}
-
-//presentation layer
-function renderLoading(): void {
-  state.textContent = "Loading...";
-  gallery.innerHTML = "";
-}
-function renderStatus(
-  message: string,
-  type: "error" | "not-found" | "loading" | "connection" = "error",
-): void {
-  state.textContent = message;
-  state.className = type;
-}
-function clearStatus(): void {
-  state.textContent = "";
-  state.className = "";
-}
-
-//card display
-function renderArtWorks(artworks: ArtWork[]): void {
-  gallery.innerHTML = "";
-
-  artworks.forEach((art) => {
-    const card = document.createElement("div");
-    card.classList.add("card");
-
-    const category = document.createElement("p");
-    category.innerHTML = art.artwork_type_title || "Unknown category";
-    category.classList.add("category");
-
-    const img = document.createElement("img");
-
-    img.loading = "lazy";
-    if (art.image_id) {
-      loadImageWithRetry(
-        img,
-        `https://www.artic.edu/iiif/2/${art.image_id}/full/843,/0/default.jpg`,
-      );
-    } else {
-      img.src = PLACEHOLDER;
-    }
-
-    img.alt = art.title || "Untitled";
-    img.classList.add("card-img");
-
-    const title = document.createElement("h2");
-    title.innerHTML = art.title || "Untitled";
-    title.classList.add("work-title");
-
-    const artist = document.createElement("p");
-    artist.innerHTML = art.artist_title || "Unknown artist";
-    artist.classList.add("artist-title");
-
-    card.appendChild(category);
-    card.appendChild(img);
-    card.appendChild(title);
-    card.appendChild(artist);
-    gallery.appendChild(card);
-
-    card.addEventListener("click", () => {
-      modalCard.innerHTML = "";
-      (async () => {
-        try {
-          const details = await getArtWorkDetail(art.id);
-          renderModal(details);
-        } catch (error) {
-          if (error instanceof NetworkError) {
-            renderStatus(error.message, "connection");
-          } else if (error instanceof Error) {
-            renderStatus(error.message, "error");
-          } else {
-            renderStatus("Something went wrong :/", "error");
-          }
-        }
-      })();
-    });
-  });
-}
-
-function renderModal(details: ArtWorkDetail): void {
-  closeModalBtn.classList.remove("hidden");
-
-  const infoContainer = document.createElement("div");
-  infoContainer.classList.add("modal-info");
-
-  const title = document.createElement("h2");
-  title.innerHTML = details.title || "Untitled";
-  title.classList.add("work-title-modal");
-
-  const category = document.createElement("h3");
-  category.innerHTML = details.artwork_type_title || "Untitled";
-  category.classList.add("category-modal");
-
-  const medium = document.createElement("p");
-  medium.innerHTML = `<span class= "detail-label">Medium: </span> ${details.medium_display || "Unknown medium"}`;
-  medium.classList.add("medium");
-
-  const dimensions = document.createElement("p");
-  dimensions.innerHTML = `<span class= "detail-label">Dimensions: </span> ${details.dimensions || "Unknown dimensions"}`;
-  dimensions.classList.add("dimensions");
-
-  const img = document.createElement("img");
-
-  img.loading = "lazy";
-  if (details.image_id) {
-    loadImageWithRetry(
-      img,
-      `https://www.artic.edu/iiif/2/${details.image_id}/full/843,/0/default.jpg`,
-    );
-  } else {
-    img.src = PLACEHOLDER;
-  }
-  img.alt = details.thumbnail?.alt_text || "Artwork from the Chicago Museum";
-  img.classList.add("modal-img");
-
-  const artist = document.createElement("p");
-  artist.innerHTML = `<span class= "detail-label">Artist: </span> ${details.artist_display || "Unknown artist"}`;
-  artist.classList.add("artist");
-
-  const style = document.createElement("p");
-  style.innerHTML = `<span class="detail-label">Style: </span> ${details.style_title || "No style found"}`;
-  style.classList.add("style");
-
-  const shortDescription = document.createElement("p");
-  shortDescription.innerHTML = `<span class="detail-label">
-    Description: </span> ${details.short_description || "No description found"}`;
-  shortDescription.classList.add("shortDesc");
-
-  const longDescription = document.createElement("p");
-  longDescription.innerHTML = `<span class ="detail-label">Extended description: </span>${
-    details.description || "No description details found"
-  }`;
-
-  longDescription.classList.add("longDesc");
-
-  infoContainer.appendChild(img);
-  infoContainer.appendChild(title);
-  infoContainer.appendChild(category);
-  infoContainer.appendChild(medium);
-  infoContainer.appendChild(dimensions);
-  infoContainer.appendChild(artist);
-  infoContainer.appendChild(style);
-  infoContainer.appendChild(shortDescription);
-  infoContainer.appendChild(moreInfoBtn);
-  infoContainer.appendChild(longDescription);
-  modalCard.appendChild(img);
-  modalCard.appendChild(infoContainer);
-
-  modalCard.classList.remove("hidden");
-  modalOverlay.classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-
-  let isOpen: boolean = false;
-
-  moreInfoBtn.onclick = () => {
-    isOpen = !isOpen;
-    moreInfoBtn.textContent = isOpen ? "More info -" : "More info +";
-    longDescription.classList.toggle("show");
-  };
-}
-
-//data transformation: categories
-function getCategories(artworks: ArtWork[]): string[] {
-  return [
-    ...new Set(
-      artworks
-        .map((art) => art.artwork_type_title)
-        .filter((cat): cat is string => Boolean(cat)),
-    ),
-  ];
-}
-
-function renderFilters(categories: string[]): void {
-  filters.innerHTML = "";
-
-  const allBtn = document.createElement("button");
-  allBtn.innerHTML = "All";
-  allBtn.classList.add("btn-cat");
-
-  allBtn.addEventListener("click", (): void => {
-    clearActiveButtons();
-    allBtn.classList.add("active");
-    currentCategory = "";
-    applyFilters();
-    closeMobileMenu();
-  });
-  filters.appendChild(allBtn);
-
-  categories.forEach((cat) => {
-    const btn = document.createElement("button");
-    btn.innerHTML = cat;
-    btn.classList.add("btn-cat");
-
-    btn.addEventListener("click", (): void => {
-      clearActiveButtons();
-      btn.classList.add("active");
-      currentCategory = cat;
-      applyFilters();
-      closeMobileMenu();
-    });
-    filters.appendChild(btn);
-  });
-}
-
-function applyFilters(): void {
-  clearStatus();
-
-  let filtered = allArtWorks;
-
-  if (currentCategory) {
-    filtered = filtered.filter((artwork) => {
-      return artwork.artwork_type_title === currentCategory;
-    });
-  }
-
-  const value = input.value.toLowerCase().trim();
-
-  if (value) {
-    filtered = filtered.filter(
-      (art) =>
-        art.title?.toLowerCase().includes(value) ||
-        art.artist_title?.toLowerCase().includes(value),
-    );
-  }
-
-  if (filtered.length === 0) {
-    renderStatus("No works found", "not-found");
-  }
-  renderArtWorks(filtered);
-}
-
-//UI behaviour
-let timeout: ReturnType<typeof setTimeout>;
-
-input.addEventListener("input", (): void => {
-  clearTimeout(timeout);
-  timeout = setTimeout(applyFilters, 300);
+  renderStatus(statusView(state)); // only text and attributes: nothing is lost by re-applying it
 });
 
-function clearActiveButtons(): void {
-  document
-    .querySelectorAll(".btn-cat")
-    .forEach((button) => button.classList.remove("active"));
-}
+wireSearch(dispatch);
+retryButton.addEventListener("click", () => void controller.retry()); // RF-46
+closeModalButton.addEventListener("click", () => controller.closeDetail());
+modalOverlay.addEventListener("click", () => controller.closeDetail());
 
-//modal-card
-function closeModal(): void {
-  modalOverlay.classList.add("hidden");
-  modalCard.classList.add("hidden");
-  closeModalBtn.classList.add("hidden");
-  document.body.style.overflow = "";
-  moreInfoBtn.textContent = "More info +";
-}
-closeModalBtn.addEventListener("click", closeModal);
-modalOverlay.addEventListener("click", closeModal);
-
-main();
+void controller.start();
