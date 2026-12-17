@@ -360,7 +360,7 @@ Rules for every task:
   "Known issues" explains the detail CORS issue; `package.json` has a valid npm `"name"` and a `"description"`
   that names the CMA and women artists.
 
-- [ ] **T51 — Update AGENTS.md**
+- [x] **T51 — Update AGENTS.md**
   Covers: completion criterion "AGENTS.md is updated", decisions Q1 and Q4 (plan §8)
   - Project description names the CMA; IIIF 403 note removed; `src/` → `public/js/`; "never edit `public/js/`";
     preview with `npx serve public`; `npm test` runs vitest; dependency rule: only dependencies the
